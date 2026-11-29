@@ -804,3 +804,19 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
   - **PCE:** its large accuracy ratios under the splines (21–121×) come from near-exact PCE fits (errors ~1e-14) to
     which any upscaler adds ~1e-4; they are not a failure of the splines.
   - **Cost:** Smolyak build 58 s and 440 µs per evaluation; the others are under 11 s and under 30 µs.
+- **R-E15 · 2026-11-28 · Results: E15 is complete** (8 915 ok, 149 timeouts, 56 errors; `e15_analysis.py`).
+  - **The plain interface wins on smooth surrogates.** Mean + L-BFGS-B or CMA-ES is as good as anything on GP,
+    network and ensemble surrogates (success 0.44–0.49). Pessimistic, distance-guarded, Langevin, smoothed-Adam and
+    consensus-based (CBO) searches are worse on those: paired regret 1.2–26× that of mean + L-BFGS-B.
+  - **Exact global optimization of the model does not help.**
+    - Certified GP branch-and-bound (77 % certified) gives 1.07× the regret of multistart L-BFGS-B. The model's
+      global optimum is no better a design than a good local one.
+    - It also over-promises most often (74 % of picks): the optimizer's curse in its purest form.
+  - **Trees are the exception:**
+    - MILP over the tree ensemble (88 % certified) halves the regret of L-BFGS-B (0.56×; 0.51× when certified), as do
+      CMA-ES (0.55×) and smoothed Adam (0.40×);
+    - but trees still succeed only 13–19 % of the time, against 44–49 % for smooth surrogates (the E8 conclusion
+      again).
+  - **ReLU MILP:** the ReLU network itself is weaker. Its exact optimum gives 2.08× the regret of L-BFGS-B on the
+    smooth MLP, and uncertified solves are 15× worse.
+  - **Thompson sampling over ensemble members** helps ensembles of surrogates (0.56×) and hurts networks and trees.
