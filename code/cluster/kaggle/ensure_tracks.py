@@ -43,7 +43,15 @@ TRACKS = {
     # E9x (D-19): the 133 E3/E3x problems E9 left out, reduced design (~24 600 tasks); the full design is not queued
     "e9x": ["E9x_optim", "--shards", "5", "--max-waves", "25", "--start-after", "E15_coupling:"],
     # E9x full design (D-19), queued 2026-11-15 at the author's request: the complement of E9x's reduced design
-    "e9xf": ["E9xf_optim", "--shards", "5", "--max-waves", "70", "--start-after", "E9x_optim:"],
+    # extensions of 2026-11-28 (D-24), ahead of the month-long E9xf: small controls first, then E4 mechanisms
+    # (moved from the laptop) and E7 (the never-run plan item)
+    "e6abl": ["E6_abl", "--shards", "5", "--max-waves", "6", "--start-after", "E9x_optim:"],
+    "e9bctrl": ["E9b_ctrl", "--shards", "5", "--max-waves", "3", "--start-after", "E6_abl:"],
+    "e8n": ["E8n", "--shards", "5", "--max-waves", "4", "--start-after", "E9b_ctrl:"],
+    "e4m": ["E4_mechanisms", "--shards", "5", "--max-waves", "10", "--start-after", "E8n:"],
+    "e7large": ["E7_large", "--shards", "5", "--max-waves", "15", "--start-after", "E4_mechanisms:"],
+    "e7data": ["E7_data", "--shards", "5", "--max-waves", "15", "--start-after", "E7_large:"],
+    "e9xf": ["E9xf_optim", "--shards", "5", "--max-waves", "70", "--start-after", "E7_data:"],
     # gputest (2026-10-12): done — API GPU pushes run on CPU, no extra capacity
 }
 

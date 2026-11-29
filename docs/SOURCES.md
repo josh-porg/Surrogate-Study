@@ -500,3 +500,9 @@ the tabular-ML vs engineering disagreement. That is the paper.
 | Cutajar, Pullin, Damianou, Lawrence, González 2019, MF-DGP | not implemented (no GPy/Emukit offline) | ✔ arXiv 1903.07320 |
 | Toal 2015, *SMO* 51:1223–1245, considerations for multi-fidelity kriging | pilot-r² budget rule (E6 §5); the r² > 0.9 threshold is from secondary sources | ○ to check in the paper |
 | Fernández-Godino 2023, *Adv. Comput. Sci. Eng.* 1(4):351–400, review of multi-fidelity models | background | ✔ arXiv 1609.07196 |
+
+### E7 datasets (2026-11-28, STUDY D-24)
+
+| Source | Used for | Status |
+|---|---|---|
+| Fischer, Feurer, Bischl 2023, "OpenML-CTR23 – A curated tabular regression benchmarking suite", AutoML Conf. workshop; OpenML study 353 | E7 data arm: the 9 numeric suite datasets with 10³–10⁵ rows and ≤ 20 inputs (airfoil self-noise, concrete strength, physicochemical protein, naval propulsion, red and white wine, California housing, Miami housing, space_ga); per-dataset licences and citations in `data/public/ctr23/manifest.json` | ✔ fetched via the OpenML API, MD5-checked |

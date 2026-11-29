@@ -32,7 +32,7 @@ NEEDS_COMPASS = ("E1",)
 PIP = ("pebble scikit-learn==1.9.1 smt==2.15.0 cma==4.5.0 gpytorch==1.15.2 mf2==2022.6.0 pygam==0.12.0 ngboost==0.5.11 "
        "casadi==3.8.1")      # casadi (IPOPT, E9): not in the wheels dataset; installed online by the fallback below
 WHEELS_DS = "surrpaper-wheels-cp313"
-TIMEOUTS = {"Efstar_refine": 3600, "E9_optim": 3600, "E9b_managed": 5400, "E5_sampling": 3600, "E8_upscale": 7200, "E15_coupling": 3600, "E9x_optim": 3600, "E9xf_optim": 3600, "E5x_sampling": 10800, "E6x_mf": 3600}       # per-task wall cap [s]; a 10-D IPOP-CMA refinement can exceed 15 min
+TIMEOUTS = {"Efstar_refine": 3600, "E9_optim": 3600, "E9b_managed": 5400, "E5_sampling": 3600, "E8_upscale": 7200, "E15_coupling": 3600, "E9x_optim": 3600, "E9xf_optim": 3600, "E6_abl": 3600, "E9b_ctrl": 5400, "E8n": 7200, "E7_large": 1800, "E7_data": 1800, "E5x_sampling": 10800, "E6x_mf": 3600}       # per-task wall cap [s]; a 10-D IPOP-CMA refinement can exceed 15 min
 
 KERNEL = r'''
 import glob, json, os, platform, subprocess, sys, tarfile
@@ -107,6 +107,8 @@ def build_archive(exp: str, path: Path):
     with tarfile.open(path, "w:gz") as tf:
         skip = lambda ti: None if ("__pycache__" in ti.name or ti.name.endswith(".pyc") or "/cluster" in ti.name) else ti
         tf.add(ROOT / "code", arcname="proj/code", filter=skip)
+        if exp.startswith("E7"):                       # public datasets (OpenML-CTR23) for E7_data
+            tf.add(ROOT / "data" / "public", arcname="proj/data/public")
         for f in [*(ROOT / "results").glob("*_shortlist.json"),         # inputs later experiments read (E3 ← E2a,
                   # f* table for every experiment: E8 and E15 read it too, and E8's whole first run failed without it
                   *(ROOT / "results").glob("fstar_table.json"),

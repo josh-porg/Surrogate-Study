@@ -820,3 +820,43 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
   - **ReLU MILP:** the ReLU network itself is weaker. Its exact optimum gives 2.08× the regret of L-BFGS-B on the
     smooth MLP, and uncertified solves are 15× worse.
   - **Thompson sampling over ensemble members** helps ensembles of surrogates (0.56×) and hurts networks and trees.
+- **D-24 · 2026-11-28 · Extensions across the study, with every method added since each experiment was designed**
+  (author's request: "go for all of them", carrying the methods from the other extensions into each).
+  - **E11_mf (laptop, real data; 1 680 tasks):** E6's question on R-FEA. The free scalar model (log t_scalar, known
+    at all 623 runs) is the low fidelity; n_H ∈ {20, 40, 60, 140} × 30 E11 splits. Methods: every E6/E6x method,
+    SMT kriging HF-only, and the all-switches AR(1) of E6_abl. Each task records the pilot r², so E6's r² rule is
+    scored too (`e11_analysis.py`). Smoke test: smt_mfk at n_H = 20 gives relative RMSE 0.23, against 0.38 for the
+    scalar model alone.
+  - **E11_al (laptop; 280 tasks, not yet run):**
+    - kriging-believer batches from the start (N-28 also applied here);
+    - E5x's scouts added: MLP-ensemble variance, MIPT, TEAD, SFCVT, MASA;
+    - deliverables gain RBF-TPS, extra-trees (R-AIR's winner) and SMT kriging.
+  - **E6_abl (Kaggle; 8 100 tasks, BUGS N-30):** ar1_cokriging on every E6 cell with each switch toward SMT's MFK,
+    alone and together: squared-exponential kernel, centred δ (constant trend), 5 restarts, fixed nugget 1e-10.
+    The default reproduces E6. On one smoke cell, all switches together match smt_mfk (1.9e-4 vs 1.8e-4, against
+    5.1e-3 for the default).
+  - **E9b_ctrl (Kaggle; 300 tasks, BUGS N-29):** `ego_c300`, plain EGO with ego_bootstrap's 300-candidate, no-polish
+    acquisition, on ego_bootstrap's subset. The bootstrap variance and the acquisition search are separated in
+    `e9b_analysis.py` §5.
+  - **E8n (Kaggle; 105 tasks):** the Sec. 8b complexity check at large n.
+    - Learners and sizes: exact GP at n ∈ {500, 1 000, 2 000, 5 000}; sparse GP at n ∈ {1e4, 3e4, 1e5}; d = 2–8.
+    - Measured per task: c_M at batch 1 and 4 096, c_M with sd, and every upscaler's build time, c_U and accuracy.
+    - The E7 compression sub-study runs inside it: TT-SVD and Tucker/HOSVD of the dense grid at ranks 2–16, with
+      storage, evaluation cost and error (`surr/compress.py`). Smoke test (2-D): rank 4 matches the full grid with
+      a third of the storage.
+    - `e8n_analysis.py` fits log-log slopes against the predicted exponents and computes the break-even budget N*.
+  - **E4_mechanisms (moved to Kaggle; 39 520 tasks):** synthetic (P-FEAT), so it no longer waits weeks behind the
+    laptop queue. Before its first run it gains SMT kriging, ens_press and rat_ls.
+  - **E7 (H8; the plan item that never ran):**
+    - `E7_large` (14 400): 30 learners on 12 problems at n ∈ {1e3, 3e3, 1e4, 3e4} × noise. The learners are the F10
+      change-of-basis / co-learning methods plus references and every learner added since (rational, SMT kriging,
+      ensembles, TabPFN).
+    - `E7_data` (10 800): the same learners on the 9 OpenML-CTR23 datasets (data/public/ctr23, fetched with the
+      author's permission) at n_train ∈ {1e3, 3e3, 1e4, 3e4} × 10 splits.
+    - Learners past their size limits are recorded as infeasible (bound by cost). `e7_analysis.py` covers rank by n,
+      on-basis vs off-basis (H8), the data arm and fit-time scaling.
+  - **Queue.**
+    - Kaggle, after E9x: E6_abl → E9b_ctrl → E8n → E4_mechanisms → E7_large → E7_data → E9xf.
+    - Laptop: E11_fea → E11_mf → E11_al → E10 features.
+    - E10 (the selector) is to be re-planned once these finish, so that it trains on the extended outcomes.
+  - **Smoke tests:** `code/tests/test_extensions_d24.py`, one task of every new kind.

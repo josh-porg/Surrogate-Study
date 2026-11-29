@@ -338,8 +338,11 @@ def _rank_proxy(pred, true):
 
 
 E11_AL_SCOUTS = [("gp", "max_variance"), ("gp", "imse_alc"), ("gp", "eigf"), ("gp", "mepe"), ("qrf", "max_variance"),
-                 ("gbt_committee", "max_variance"), ("none", "lola_voronoi"), ("none", "seq_maximin"), ("none", "random")]
-E11_AL_DELIVERABLES = [("gp", {}), ("catboost", {}), ("rf", {}), ("pce_lars", {}), ("mlp_ens", {"opt": "lbfgs"})]
+                 ("gbt_committee", "max_variance"), ("none", "lola_voronoi"), ("none", "seq_maximin"), ("none", "random"),
+                 # added 2026-11-28 (D-24), as E5x: the MLP-ensemble scout and the literature-pass methods
+                 ("mlp_ens", "max_variance"), ("none", "mipt"), ("gp", "tead"), ("gp", "sfcvt"), ("mlp_ens", "masa")]
+E11_AL_DELIVERABLES = [("gp", {}), ("catboost", {}), ("rf", {}), ("pce_lars", {}), ("mlp_ens", {"opt": "lbfgs"}),
+                       ("rbf_tps", {}), ("extratrees", {}), ("smt_krg", {})]     # last three added 2026-11-28 (D-24)
 
 
 def task_rfea_al(cfg):
@@ -363,17 +366,20 @@ def task_rfea_al(cfg):
     scout, rule = cfg["scout"], cfg["rule"]
     cps, nmax = (30, 60, 140), 140
     t0 = time.perf_counter()
+    skw = cfg.get("scout_kw") or {}
     while len(chosen) < nmax:
         U, yy = X[pool[chosen]], y[pool[chosen]]
-        model = None if scout == "none" else make(scout, seed=cfg["seed"]).fit(U, yy)
+        model = None if scout == "none" else make(scout, seed=cfg["seed"], **skw).fit(U, yy)
         batch = []
+        kb = cfg.get("batch") == "kb" and model is not None                 # kriging believer (BUGS N-28)
         for _ in range(min(d, nmax - len(chosen))):
             if batch:
                 Ub = np.vstack([U, X[pool[batch]]])
                 yb = np.r_[yy, model.predict(X[pool[batch]]) if model is not None else np.full(len(batch), yy.mean())]
             else:
                 Ub, yb = U, yy
-            batch.append(A.acquire(rule, model, Ub, yb, X[pool], r2, exclude=np.array(chosen + batch, int)))
+            mb = _believer(model, scout, skw, cfg["seed"], Ub, yb) if kb and batch else model
+            batch.append(A.acquire(rule, mb, Ub, yb, X[pool], r2, exclude=np.array(chosen + batch, int)))
         chosen += batch
     out = dict(status="ok", t_design=time.perf_counter() - t0, fits={})
     for c in cps:
@@ -580,6 +586,7 @@ def task_e6(cfg):
     # base only when the config sets one: a blanket base="gp" overrode feature_aug's XGBoost and made it NARGP
     # (E6 first run, 2026-11-09; BUGS N-27). Every other method's default base is gp, so their results are unchanged.
     kw = {"base": cfg["base"]} if "base" in cfg else {}
+    kw.update(cfg.get("mf_kw") or {})                       # method switches (E6_abl: the AR(1) ablation)
     m = M.make_mf(cfg["method"], seed=seed, **kw).fit(UL[:nL], p.low(UL[:nL]), UH, p.high(UH))
     t_fit = time.perf_counter() - t0
     err = m.predict(T) - yt

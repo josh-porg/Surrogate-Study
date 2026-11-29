@@ -1,0 +1,110 @@
+{
+ "airfoil_self_noise": {
+  "openml_id": 44957,
+  "url": "https://openml.org/data/v1/download/22111821/airfoil_self_noise.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science.",
+  "original": "https://archive.ics.uci.edu/ml/datasets/airfoil+self-noise",
+  "n": 1503,
+  "d": 5,
+  "target": "sound_pressure",
+  "md5_openml": "60e512ce65710079292e99a3acc71886",
+  "sha256_csv": "5b05aec07f70a2ba9451154913016534654dcac57050c7d2ae72de8d4fb09d98"
+ },
+ "concrete_compressive_strength": {
+  "openml_id": 44959,
+  "url": "https://openml.org/data/v1/download/22111823/concrete_compressive_strength.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science. \nI-Cheng Yeh, \"\"Modeling of strength of high performance concrete using artificial neural networks,\"\" Cement and Concrete Research, Vol. 28, No. 12, pp. 1797-1808 (1998).",
+  "original": "https://archive.ics.uci.edu/ml/datasets/concrete+compressive+strength",
+  "n": 1030,
+  "d": 8,
+  "target": "strength",
+  "md5_openml": "1906eae71bd8b8142d079a4b966549ac",
+  "sha256_csv": "4196ed367512e0ee924a202001ded618648ba9e36079cf0c4a8fef3d4ed5a75a"
+ },
+ "physiochemical_protein": {
+  "openml_id": 44963,
+  "url": "https://openml.org/data/v1/download/22111827/physiochemical_protein.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science.",
+  "original": "https://archive.ics.uci.edu/ml/datasets/Physicochemical+Properties+of+Protein+Tertiary+Structure",
+  "n": 45730,
+  "d": 9,
+  "target": "RMSD",
+  "md5_openml": "a7e9bb5d3d78ac0c5aad3edcb26404b0",
+  "sha256_csv": "2cc77f8f86f3419c706a09758b405aa6235304cbdab27802af52cc199d520499"
+ },
+ "naval_propulsion_plant": {
+  "openml_id": 44969,
+  "url": "https://openml.org/data/v1/download/22111833/naval_propulsion_plant.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science. \nA. Coraddu, L. Oneto, A. Ghio, S. Savio, D. Anguita, M. Figari, Machine Learning Approaches for Improving Condition?Based Maintenance of Naval Propulsion Plants, Journal of Engineering for the Maritime Environment, 2014, DOI: 10.1177/1475090214540874, (In Press)",
+  "original": "https://archive.ics.uci.edu/ml/datasets/condition+based+maintenance+of+naval+propulsion+plants",
+  "n": 11934,
+  "d": 14,
+  "target": "gt_compressor_decay_state_coefficient",
+  "md5_openml": "27484a3481ad60205656f6b6b191996b",
+  "sha256_csv": "88a3d28191dd19148f484a519c9131722a093720ff954280c705d1a6d8e5c2af"
+ },
+ "white_wine": {
+  "openml_id": 44971,
+  "url": "https://openml.org/data/v1/download/22111835/white_wine.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science.",
+  "original": "https://archive.ics.uci.edu/ml/datasets/wine",
+  "n": 4898,
+  "d": 11,
+  "target": "quality",
+  "md5_openml": "06231dd5ef55e3a9d5038f4f3ad88598",
+  "sha256_csv": "d8b2ecec4c409cb724eb974bb0c7b695363bc3a568f2582e9e51cb81638cd6c5"
+ },
+ "red_wine": {
+  "openml_id": 44972,
+  "url": "https://openml.org/data/v1/download/22111836/red_wine.arff",
+  "licence": "CC BY 4.0",
+  "citation": "Dua, D. and Graff, C. (2019). UCI Machine Learning Repository [http://archive.ics.uci.edu/ml]. Irvine, CA: University of California, School of Information and Computer Science.",
+  "original": "https://archive.ics.uci.edu/ml/datasets/wine",
+  "n": 1599,
+  "d": 11,
+  "target": "quality",
+  "md5_openml": "710b6653907aba6b655fd4a59fba71eb",
+  "sha256_csv": "1ac93c3eaa4d639e5c8e5b9419a2eec6ee8024d5f6d68f46185ff9f603678654"
+ },
+ "california_housing": {
+  "openml_id": 44977,
+  "url": "https://openml.org/data/v1/download/22111841/california_housing.arff",
+  "licence": "Public",
+  "citation": null,
+  "original": "https://www.dcc.fc.up.pt/~ltorgo/Regression/cal_housing.html",
+  "n": 20640,
+  "d": 8,
+  "target": "medianHouseValue",
+  "md5_openml": "56bc58068c029c331ac77c474307be5e",
+  "sha256_csv": "1dbed83c145d666d98c224ca9e511ac23d622f0e898ca9fc7c07847c61cd18eb"
+ },
+ "miami_housing": {
+  "openml_id": 44983,
+  "url": "https://openml.org/data/v1/download/22111847/miami_housing.arff",
+  "licence": "CC0: Public Domain",
+  "citation": null,
+  "original": "https://www.kaggle.com/datasets/deepcontractor/miami-housing-dataset",
+  "n": 13932,
+  "d": 15,
+  "target": "SALE_PRC",
+  "md5_openml": "7a89f2ba4aa504d0df53b49b3204f426",
+  "sha256_csv": "e2568fa7744757b1db138f25ced89672e2d314cdbef6d292778c1f6c9e589e93"
+ },
+ "space_ga": {
+  "openml_id": 45402,
+  "url": "https://openml.org/data/v1/download/22116370/space_ga.arff",
+  "licence": "Public",
+  "citation": null,
+  "original": "https://www.openml.org/search?type=data&sort=runs&id=507&status=active",
+  "n": 3107,
+  "d": 6,
+  "target": "ln_votes_pop",
+  "md5_openml": "920d059f61c6d88d34c653bdbdd04f26",
+  "sha256_csv": "59c5a326fb40c1126a9e0d79013d71f24d763c762f01ca90282565f58f498667"
+ }
+}

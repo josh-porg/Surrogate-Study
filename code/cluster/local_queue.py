@@ -36,11 +36,13 @@ STEPS = [
     # E11 on the thesis FEA cache (read in place, read-only; real data, never leaves this machine)
     ("E11_fea", [PY, "-u", "-m", "surr.runner", "E11_fea", "--workers", "8", "--timeout", "900", "--max-hours", "1"],
      ROOT / "code"),
+    # E11 multi-fidelity arm (D-24): E6/E6x methods with the free scalar model as the LF (real data, local only)
+    ("E11_mf", [PY, "-u", "-m", "surr.runner", "E11_mf", "--workers", "8", "--timeout", "1800", "--max-hours", "1"],
+     ROOT / "code"),
     ("E11_al", [PY, "-u", "-m", "surr.runner", "E11_al", "--workers", "8", "--timeout", "3600", "--max-hours", "1"],
      ROOT / "code"),
     ("E10_features", [PY, "-u", str(ROOT / "code" / "analysis" / "e10_selector.py"), "--features", "--workers", "8"], ROOT),
-    ("E4_mechanisms", [PY, "-u", "-m", "surr.runner", "E4_mechanisms", "--workers", "8", "--timeout", "900",
-                       "--max-hours", "1"], ROOT / "code"),
+    # E4_mechanisms moved to Kaggle (track e4m, 2026-11-28): it is synthetic (P-FEAT) and was weeks away here
 ]
 DONE = ROOT / "results" / "local_queue_done.txt"     # names of finished steps (a step that exits 0 with nothing left)
 

@@ -38,7 +38,8 @@ def load():
     from surr.problems.mf import MF_REGISTRY
     best = {}
     files = sorted((ROOT / "results" / "raw" / "E6_mf").glob("*.jsonl")) + \
-        sorted((ROOT / "results" / "raw" / "E6x_mf").glob("*.jsonl"))         # E6x: the literature-pass methods
+        sorted((ROOT / "results" / "raw" / "E6x_mf").glob("*.jsonl")) + \
+        sorted((ROOT / "results" / "raw" / "E6_abl").glob("*.jsonl"))         # E6x methods; the AR(1) ablation
     for f in files:
         for line in f.read_text(encoding="utf8").splitlines():
             try:
@@ -56,6 +57,8 @@ def load():
         rows.append(dict(pair=c["mfproblem"], fam=family(c["mfproblem"]), d=p.d, r_lh=float(p.r) if p.r is not None
                          else np.nan, nH=c["nH"], m=c["nH"] // p.d, ratio=c["ratio"], seed=c["seed"],
                          method=c["method"] + (f"[{c['base']}]" if "base" in c else "")
+                         + ("{" + ",".join(f"{k}={v}" for k, v in sorted(c["mf_kw"].items())) + "}"
+                            if c.get("mf_kw") else "")
                          + ("@matched" if c.get("matched") else ""), nrmse=r["nrmse"],
                          t_fit=r.get("t_fit", np.nan), choice=r.get("choice")))
     return pd.DataFrame(rows), bad
@@ -88,6 +91,27 @@ def pilot_r2(D):
         U = S.sobol(max(ratio * nH, nH), p.d, seed=seed)[:nH]
         out[(pair, nH, ratio, seed)] = float(np.corrcoef(p.low(U), p.high(U))[0, 1] ** 2)
     return pd.Series(out, name="r2").rename_axis(CELL)
+
+
+def ablation_section(D):
+    """E6_abl (BUGS N-30): each switch of our AR(1) toward SMT's MFK, alone and all together, against the E6 default
+    and against smt_mfk on the same cell; at the same HF points and at matched cost (the default's own comparison)."""
+    W = D.pivot_table(index=CELL, columns="method", values="nrmse", aggfunc="first")
+    var = [c for c in W.columns if c.startswith("ar1_cokriging{")]
+    if not var or "ar1_cokriging" not in W:
+        return []
+    rows = {}
+    for v in var:
+        r = {}
+        for ref in ("ar1_cokriging", "smt_mfk", "hf_only@matched"):
+            if ref in W:
+                X = W[[v, ref]].dropna(); lr = np.log((X[v] + FL) / (X[ref] + FL))
+                r[f"vs {ref}"] = np.exp(lr.mean()); r[f"wins vs {ref}"] = (lr < 0).mean()
+        r["p vs default"] = wil(np.log((W[v] + FL) / (W["ar1_cokriging"] + FL)).dropna(),
+                                W[[v, "ar1_cokriging"]].dropna().index.get_level_values("pair"))
+        rows[v.replace("ar1_cokriging", "")] = r
+    return ["## 1c. AR(1) ablation: which implementation choice explains the gap to SMT's MFK (ratio < 1: better)\n",
+            md(pd.DataFrame(rows).T, ".3g"), ""]
 
 
 def smt_control_section(D):
@@ -178,6 +202,7 @@ def main():
             md(pd.DataFrame({"best": win, "r": rr.loc[W.index], "best/matched-HF": W.min(axis=1) /
                              W["hf_only@matched"]}), ".3g"), ""]
     out += smt_control_section(D)
+    out += ablation_section(D)
     out += policy_section(D)
     if "cv_select" in set(D.method):
         ch = D[D.method == "cv_select"].groupby("fam").choice.value_counts(normalize=True).unstack().fillna(0)

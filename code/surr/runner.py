@@ -194,8 +194,17 @@ def task_e5(cfg):
     return t(cfg)
 
 
+def _ext(name):
+    def run(cfg):
+        from surr import studies_ext
+        return getattr(studies_ext, name)(cfg)
+    run.__name__ = name
+    return run
+
+
 KINDS = {"learner": task_learner, "thesis_canon": task_thesis_canon, "fstar_refine": task_fstar_refine,
-         "rair": task_rair, "e9": task_e9, "e13": task_e13, "rfea": task_rfea, "rfea_al": task_rfea_al, "e14": task_e14, "e9b": task_e9b, "e15": task_e15, "e6": task_e6, "e8": task_e8, "e5": task_e5}
+         "rair": task_rair, "e9": task_e9, "e13": task_e13, "rfea": task_rfea, "rfea_al": task_rfea_al, "e14": task_e14, "e9b": task_e9b, "e15": task_e15, "e6": task_e6, "e8": task_e8, "e5": task_e5,
+         "rfea_mf": _ext("task_rfea_mf"), "e8n": _ext("task_e8n"), "e7data": _ext("task_e7data")}
 
 
 def _init_worker():
@@ -453,7 +462,9 @@ def exp_E3s_tuning():
 
 # ── later studies (2026-10-25) ─────────────────────────────────────────────────────────────────────────────────
 E4_LEARNERS = [("gp", {}), ("hetgp", {}), ("smt_kpls", {}), ("catboost", {}), ("xgb", {}), ("rf", {}), ("extratrees", {}),
-               ("mlp_ens", {"opt": "lbfgs"}), ("rbf_tps", {}), ("pce_lars", {})]
+               ("mlp_ens", {"opt": "lbfgs"}), ("rbf_tps", {}), ("pce_lars", {}),
+               # added 2026-11-28 before E4 ran (D-24): SMT kriging (E6 control), the E9 ensemble, the rational learner
+               ("smt_krg", {}), ("ens_press", {}), ("rat_ls", {})]
 E4_TRANSFORMS = ["none", "smooth:0.05", "smooth:0.1", "smooth:0.2", "rotate", "uninf:2", "uninf:5", "uninf:15"]
 
 
@@ -603,7 +614,90 @@ def exp_E11_al():
     """E11 retrospective active learning on R-FEA (local only): 9 scouts (GP variance / IMSE / EIGF / MEPE, QRF and
     GBT-committee variance, LOLA-Voronoi, maximin, random control) × 20 splits; deliverables at 30 / 60 / 140 runs."""
     from surr.studies import E11_AL_SCOUTS
-    return [dict(kind="rfea_al", exp="E11_al", scout=s, rule=r, seed=sd) for s, r in E11_AL_SCOUTS for sd in range(20)]
+    # kriging-believer batches (BUGS N-28) from the start: E11_al had not run when the bug was found
+    return [dict(kind="rfea_al", exp="E11_al", scout=s, rule=r, seed=sd, batch="kb",
+                 **({"scout_kw": {"opt": "lbfgs"}} if s == "mlp_ens" else {}))
+            for s, r in E11_AL_SCOUTS for sd in range(20)]
+
+
+E11_MF_METHODS = [("hf_only", {}), ("hf_only", {"base": "smt_krg"}), ("ar1_cokriging", {}),
+                  ("ar1_cokriging", {"mf_kw": {"kernel": "se", "center": True, "restarts": 5, "nugget": "fixed"}}),
+                  ("ar1_rhox", {}), ("smt_mfk", {}), ("nargp", {}), ("feature_aug", {}), ("hierarchical_kriging", {}),
+                  ("bridge_add", {}), ("space_mapping", {}), ("mf_nn", {}), ("mf_transfer_nn", {}), ("cv_select", {})]
+
+
+def exp_E11_mf():
+    """E11 multi-fidelity arm (2026-11-28, D-24; local only, real data): every E6/E6x method, SMT kriging HF-only and
+    the all-switches AR(1) of E6_abl on the thesis FEA cache, with the free scalar model as the low fidelity,
+    n_H ∈ {20, 40, 60, 140} × 30 splits (E11's splits)."""
+    return [dict(kind="rfea_mf", exp="E11_mf", method=m, n_H=nh, seed=sd, **kw)
+            for m, kw in E11_MF_METHODS for nh in (20, 40, 60, 140) for sd in range(30)]
+
+
+AR1_VARIANTS = [{"kernel": "se"}, {"center": True}, {"restarts": 5}, {"nugget": "fixed"},
+                {"kernel": "se", "center": True, "restarts": 5, "nugget": "fixed"}]
+
+
+def exp_E6_abl():
+    """E6 AR(1) ablation (BUGS N-30, D-24): on every E6 cell, ar1_cokriging with each switch toward SMT's MFK on its
+    own and all together (the default, E6's own run, is the baseline)."""
+    return [{**c, "exp": "E6_abl", "mf_kw": v} for c in exp_E6_mf() if c["method"] == "ar1_cokriging"
+            for v in AR1_VARIANTS]
+
+
+def exp_E9b_ctrl():
+    """E9b control (BUGS N-29, D-24): plain EGO with ego_bootstrap's acquisition search, on ego_bootstrap's subset."""
+    return [{**c, "exp": "E9b_ctrl", "method": "ego_c300"} for c in exp_E9b_managed() if c["method"] == "ego_bootstrap"]
+
+
+E8N_PROBLEMS = ["smooth_trig_d2", "branin", "thesis_smooth", "smooth_trig_d5", "borehole"]
+
+
+def exp_E8n():
+    """E8n (D-24): the complexity check of paper Sec. 8b at large n. Exact GP at n ∈ {500, 1000, 2000, 5000} and the
+    sparse GP at n ∈ {1e4, 3e4, 1e5}, d = 2, 2, 3, 5, 8; model and upscaled evaluation cost, build time, accuracy,
+    and grid compression (TT-SVD, HOSVD). 3 seeds."""
+    rows = []
+    for pn in E8N_PROBLEMS:
+        for L, ns in (("gp", (500, 1000, 2000, 5000)), ("sparse_gp", (10_000, 30_000, 100_000))):
+            for n in ns:
+                for sd in range(3):
+                    rows.append(dict(kind="e8n", exp="E8n", problem=pn, learner=L, n=n, seed=sd))
+    return rows
+
+
+# E7 (H8; the never-run plan item, D-24): change-of-basis / co-learning methods where they should work, at large n,
+# against the references and every learner added since (rational, SMT kriging, ensembles, TabPFN).
+E7_LEARNERS = [("ppr", {}), ("as_gp", {}), ("poly_ridge", {}), ("warped_gp", {}), ("dkl", {}), ("sindy_ae_static", {}),
+               ("cs_fourier", {}), ("cs_cosine", {}), ("kan", {}), ("deep_gp", {}), ("kernel_flow_gp", {}),
+               ("lowrank_cp", {}), ("ft_als", {}),
+               ("gp", {}), ("sparse_gp", {}), ("smt_krg", {}), ("local_gp", {}), ("catboost", {}), ("xgb", {}),
+               ("lgbm", {}), ("extratrees", {}), ("rf", {}), ("mlp_ens", {"opt": "lbfgs"}), ("krr", {}), ("svr", {}),
+               ("tabpfn", {}), ("rat_ls", {}), ("ens_press", {}), ("pce_lars", {}), ("rbf_tps", {})]
+E7_PROBLEMS = ["smooth_trig_d5", "rotated_ridge_d5", "axis_step_d5", "kink_floor_d5", "regime_d5", "fourier_sparse_d5",
+               "lowrank_product_d5", "additive_d10", "gp_draw_d5", "borehole", "otlcircuit", "ackley_d5"]
+
+
+def exp_E7_large():
+    """E7 synthetic arm: E7 learners on 12 P-FEAT / P-ENG / P-VLSE problems at n ∈ {1e3, 3e3, 1e4, 3e4} × noise
+    {none, 1 %} × 5 seeds (task_learner; learners past their size limit are recorded as infeasible)."""
+    rows = []
+    for pn in E7_PROBLEMS:
+        for n in (1000, 3000, 10_000, 30_000):
+            for noise, lvl in (("none", 0.0), ("additive", 0.01)):
+                for L, kw in E7_LEARNERS:
+                    for sd in range(5):
+                        rows.append(dict(kind="learner", exp="E7_large", problem=pn, learner=L, kw=kw, n=n, seed=sd,
+                                         sampler="sobol", noise=noise, level=lvl))
+    return rows
+
+
+def exp_E7_data():
+    """E7 data arm: E7 learners on the OpenML-CTR23 datasets fetched by code/data_tools/fetch_ctr23.py (numeric,
+    n 1e3-1e5, d <= 20) at n_train ∈ {1e3, 3e3, 1e4, 3e4} (where the data allow) × 10 splits."""
+    from surr.studies_ext import ctr23_names
+    return [dict(kind="e7data", exp="E7_data", dataset=ds, learner=L, kw=kw, n_train=nt, seed=sd)
+            for ds in ctr23_names() for nt in (1000, 3000, 10_000, 30_000) for L, kw in E7_LEARNERS for sd in range(10)]
 
 
 def exp_E9_ipopt():
@@ -857,7 +951,8 @@ EXPERIMENTS = {"E0_timing": exp_E0_timing, "E1_canon": exp_E1_canon, "E2a_learne
                "E11_al": exp_E11_al, "E14_selfdesign": exp_E14_selfdesign,
                "E9b_managed": exp_E9b_managed, "E9_ipopt": exp_E9_ipopt,
                "E15_coupling": exp_E15_coupling, "E5x_sampling": exp_E5x_sampling, "E6x_mf": exp_E6x_mf,
-               "E9xf_optim": exp_E9xf_optim}
+               "E9xf_optim": exp_E9xf_optim, "E11_mf": exp_E11_mf, "E6_abl": exp_E6_abl, "E9b_ctrl": exp_E9b_ctrl,
+               "E8n": exp_E8n, "E7_large": exp_E7_large, "E7_data": exp_E7_data}
 
 
 # ── driver ────────────────────────────────────────────────────────────────────────────────────────────────────

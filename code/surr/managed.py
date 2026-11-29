@@ -240,5 +240,24 @@ def ego_bootstrap(f, d, budget, seed=0, B=10, n_cand=300):
     return dict(X=X, y=y)
 
 
+@_reg
+def ego_c300(f, d, budget, seed=0, n_cand=300):
+    """Control for ego_bootstrap (BUGS N-29): plain EGO (plug-in kriging variance) with ego_bootstrap's acquisition
+    search, i.e. the best of 300 fresh Sobol' candidates per step and no L-BFGS-B polish. ego_bootstrap vs ego_c300
+    isolates the bootstrapped variance; ego_c300 vs ego isolates the acquisition search."""
+    X, y = _start(f, d, budget, seed)
+    gp = _GP(d, seed)
+    rng = np.random.default_rng(seed)
+    while len(y) < budget:
+        gp.fit(X, y)
+        C = _sobol(n_cand, d, int(rng.integers(1 << 30)))
+        mu, s = gp.predict(C, std=True)
+        best = y.min(); s = np.maximum(s, 1e-12); z = (best - mu) / s
+        ei = (best - mu) * norm.cdf(z) + s * norm.pdf(z)
+        x = C[int(np.argmax(ei))]
+        X = np.vstack([X, x]); y = np.r_[y, f(x[None])]
+    return dict(X=X, y=y)
+
+
 def run(name, f, d, budget, seed=0):
     return REGISTRY[name](f, d, budget, seed=seed)

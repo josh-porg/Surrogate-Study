@@ -93,23 +93,65 @@ class BridgeAdd(MFMethod):
 
 @_reg
 class AR1CoKriging(MFMethod):
-    """Recursive formulation: GP_L on LF data; ρ maximises the GP log marginal likelihood of y_H − ρ μ_L(X_H)."""
+    """Recursive formulation: GP_L on LF data; ρ maximises the GP log marginal likelihood of y_H − ρ μ_L(X_H).
+
+    Ablation switches (E6_abl, BUGS N-30: why SMT's MFK, the same model, does far better). Defaults reproduce E6:
+      kernel   "m52" (Matérn-5/2, E6) or "se" (squared exponential, SMT's default) for both the LF and δ GPs
+      center   False (E6: zero-mean δ GP on an uncentred residual) or True (constant trend, as ordinary kriging)
+      restarts None (E6: 1 for the LF GP, 0 in the ρ search, 2 for δ) or k (k restarts everywhere)
+      nugget   "fit" (E6: WhiteKernel ≥ 1e-6) or "fixed" (1e-10, as MFK on noise-free data)"""
     name = "ar1_cokriging"
+
+    def __init__(self, kernel="m52", center=False, restarts=None, nugget="fit", **kw):
+        super().__init__(**kw)
+        self.kernel, self.center, self.restarts, self.nugget = kernel, center, restarts, nugget
+
+    def _gp(self, d, restarts):
+        nu = None if self.kernel == "se" else 2.5
+        r = restarts if self.restarts is None else self.restarts
+        if self.nugget == "fixed":
+            from sklearn.gaussian_process import GaussianProcessRegressor
+            from sklearn.gaussian_process.kernels import RBF, ConstantKernel as C, Matern
+            base = RBF(np.ones(d) * 0.3, (1e-3, 1e3)) if nu is None else Matern(np.ones(d) * 0.3, (1e-3, 1e3), nu=nu)
+            return GaussianProcessRegressor(C(1.0, (1e-3, 1e3)) * base, alpha=1e-10, normalize_y=False,
+                                            n_restarts_optimizer=r, random_state=self.seed)
+        return _sk_gp(d, nu, r, self.seed)
+
+    def _fit_low(self, UL, yL):
+        if getattr(self, "low_prefit", None) is not None or (self.kernel, self.restarts, self.nugget) == ("m52", None, "fit"):
+            return super()._fit_low(UL, yL)                                 # E6's LF model, unchanged
+        from .learners.base import Learner
+
+        class _Low(Learner):                                                # the same GP settings as δ
+            name = "ar1_low"
+
+            def _fit(s, U, z):
+                s._m = self._gp(U.shape[1], 1).fit(U, z)
+
+            def _predict(s, U):
+                return s._m.predict(U)
+
+            def _predict_std(s, U):
+                return s._m.predict(U, return_std=True)[1]
+        self.low = _Low(seed=self.seed).fit(UL, yL)
 
     def fit(self, UL, yL, UH, yH):
         from scipy.optimize import minimize_scalar
         self._fit_low(UL, yL)
-        mL = self.low.predict(UH); sc = yH.std() or 1.0
+        mL = self.low.predict(UH); sc = yH.std() or 1.0; d = UH.shape[1]
+        cen = (lambda r: r - r.mean()) if self.center else (lambda r: r)
         def nll(rho):
-            g = _sk_gp(UH.shape[1], 2.5, 0, self.seed).fit(UH, (yH - rho * mL) / sc)
+            g = self._gp(d, 0).fit(UH, cen((yH - rho * mL) / sc))
             return -g.log_marginal_likelihood_value_
         r = minimize_scalar(nll, bounds=(-3, 3), method="bounded", options=dict(xatol=1e-3))
         self.rho = float(r.x)
         self._sc = sc
-        self.delta = _sk_gp(UH.shape[1], 2.5, 2, self.seed).fit(UH, (yH - self.rho * mL) / sc); return self
+        res = (yH - self.rho * mL) / sc
+        self._mu = float(res.mean()) if self.center else 0.0
+        self.delta = self._gp(d, 2).fit(UH, res - self._mu); return self
 
     def predict(self, U):
-        return self.rho * self.low.predict(U) + self._sc * self.delta.predict(U)
+        return self.rho * self.low.predict(U) + self._sc * (self._mu + self.delta.predict(U))
 
     def predict_std(self, U):
         sL = self.low.predict_std(U); sL = 0 if sL is None else sL

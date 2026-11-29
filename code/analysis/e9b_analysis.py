@@ -35,7 +35,9 @@ INST = ["problem", "inst", "noise"]
 def load():
     from surr.problems import REGISTRY, get
     best = {}
-    for f in sorted((ROOT / "results" / "raw" / "E9b_managed").glob("*.jsonl")):
+    files = sorted((ROOT / "results" / "raw" / "E9b_managed").glob("*.jsonl")) + \
+        sorted((ROOT / "results" / "raw" / "E9b_ctrl").glob("*.jsonl"))       # ego_c300, the N-29 control
+    for f in files:
         for line in f.read_text(encoding="utf8").splitlines():
             try:
                 r = json.loads(line)
@@ -76,7 +78,7 @@ def main():
     D, bad, unconf = load()
     if D.empty:
         print("no E9b records yet"); return
-    main_methods = [m for m in D.method.unique() if m != "ego_bootstrap"]
+    main_methods = [m for m in D.method.unique() if m not in ("ego_bootstrap", "ego_c300")]
     out = [f"# E9b — surrogate-managed optimization loops ({D.groupby(INST + ['method']).ngroups} runs, "
            f"{D.problem.nunique()} problems; {bad} errors and {unconf} unconfirmed-f* runs dropped)\n",
            f"Regret normalised by std(f); success = regret < {OK:g}. Budgets in true evaluations ÷ d.\n"]
@@ -109,6 +111,11 @@ def main():
             md(C, ".3g"), ""]
     if "ego_bootstrap" in set(D.method):
         rows = {f"ego_bootstrap vs ego @{b}d": paired(D, "ego_bootstrap", "ego", b) for b in (10, 20, 50)}
+        if "ego_c300" in set(D.method):                     # N-29: separate the variance from the acquisition search
+            for b in (10, 20, 50):
+                rows[f"ego_bootstrap vs ego_c300 @{b}d (the bootstrap variance)"] = paired(D, "ego_bootstrap",
+                                                                                          "ego_c300", b)
+                rows[f"ego_c300 vs ego @{b}d (the acquisition search)"] = paired(D, "ego_c300", "ego", b)
         out += ["## 5. Bootstrapped-kriging EGO vs plain EGO (its subset: d ≤ 5, instances 0-4)\n",
                 md(pd.DataFrame({k: v for k, v in rows.items() if v}).T, ".3g"), ""]
     W = F.groupby(["problem", "method"]).regret.apply(lambda x: np.exp(np.log(x).mean())).unstack("method")

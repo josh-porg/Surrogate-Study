@@ -73,6 +73,50 @@ def active_learning():
     return out
 
 
+def multi_fidelity():
+    """E11_mf: E6/E6x multi-fidelity methods with the free scalar model as the low fidelity. Relative RMSE per method
+    and n_H, paired against GP HF-only on the same split, and the E6 pilot-r² rule (MF if r² ≥ t else HF-only)."""
+    rows, seen = [], set()
+    for f in sorted((ROOT / "results" / "raw" / "E11_mf").glob("*.jsonl")):
+        for line in f.read_text(encoding="utf8").splitlines():
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if r["key"] in seen or r.get("status") != "ok":
+                seen.add(r["key"]); continue
+            seen.add(r["key"]); c = r["cfg"]
+            lab = c["method"] + (f"[{c['base']}]" if "base" in c else "") + ("[all switches]" if c.get("mf_kw") else "")
+            rows.append(dict(method=lab, nH=c["n_H"], seed=c["seed"], rel=r["rel_rmse"], r2=r["pilot_r2"],
+                             tau=r.get("tau"), pick=r.get("pick_pctile"), choice=r.get("choice"),
+                             scalar=r["rel_rmse_scalar_only"]))
+    D = pd.DataFrame(rows)
+    if D.empty:
+        return ["## Multi-fidelity arm (E11_mf): no records yet\n"]
+    out = [f"## Multi-fidelity arm (E11_mf, {len(D)} fits): the free scalar model as the low fidelity\n",
+           "Relative RMSE of t_fem (geometric mean over splits); ratio to GP HF-only on the same split and n_H.\n"]
+    W = D.pivot_table(index=["nH", "seed"], columns="method", values="rel")
+    G = D.groupby(["method", "nH"]).rel.apply(lambda x: np.exp(np.log(x).mean())).unstack("nH")
+    if "hf_only" in W:
+        R = {m: np.exp(np.log(W[m] / W["hf_only"]).groupby(level="nH").mean()) for m in W.columns if m != "hf_only"}
+        Wn = {m: (W[m] < W["hf_only"]).groupby(level="nH").mean() for m in W.columns if m != "hf_only"}
+        out += [md(G.sort_values(G.columns[-1]), ".4f"), "", "Ratio to GP HF-only:\n",
+                md(pd.DataFrame(R).T.sort_values(list(pd.DataFrame(R).T.columns)[-1]), ".3g"), "",
+                "Share of splits better than GP HF-only:\n", md(pd.DataFrame(Wn).T, ".2f"), ""]
+        if "ar1_cokriging" in W:
+            r2 = D.groupby(["nH", "seed"]).r2.first()
+            rr = {}
+            for t in (0.5, 0.8, 0.9, 0.95, 0.99):
+                pick = np.where(r2.reindex(W.index) >= t, W["ar1_cokriging"], W["hf_only"])
+                rr[f"r² ≥ {t}"] = dict(uses_MF=float((r2 >= t).mean()), ratio=float(np.exp(np.log(pick / W["hf_only"]).mean())))
+            out += ["Pilot-r² rule (co-kriging if r² ≥ t, else HF-only):\n", md(pd.DataFrame(rr).T, ".3g"), ""]
+    if "cv_select" in set(D.method):
+        out += ["cv_select's choices (share):\n",
+                md(D[D.method == "cv_select"].groupby("nH").choice.value_counts(normalize=True).unstack().fillna(0), ".2f"), ""]
+    out.append(f"The free scalar model alone: relative RMSE {D.groupby('seed').scalar.first().mean():.3f}.\n")
+    return out
+
+
 def main():
     df = load()
     if df.empty:
@@ -114,6 +158,7 @@ def main():
     except Exception as ex:                                              # E3 raw data may be absent on other machines
         out += [f"(transfer section skipped: {ex})\n"]
     out += active_learning()
+    out += multi_fidelity()
     (ROOT / "results" / "E11_report.md").write_text("\n".join(out), encoding="utf8")
     print("\n".join(out))
 
