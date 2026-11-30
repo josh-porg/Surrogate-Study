@@ -991,7 +991,14 @@ def _memory_capped_workers(workers, todo):
         avail = psutil.virtual_memory().available / 1e9
     except ImportError:
         return workers
-    per = max((MEM_GB.get(t["cfg"].get("learner"), 0.5) for t in todo), default=0.5)
+    def est(c):
+        # the MEM_GB figures are peaks at n = 1000, d = 10; measured smt_krg peaks are 0.52 GB at n = 200 and 0.76 GB
+        # at n = 500 (d = 10), so tasks of n <= 500 (R-FEA: n_train <= 498, d <= 4) are capped at 0.8 GB. Without
+        # this the E11 queue ran on one worker at 2.2 GB free (2026-11-30, BUGS N-33).
+        g = MEM_GB.get(c.get("learner"), 0.5)
+        n = c.get("n") or c.get("n_train") or (498 if c.get("kind", "").startswith("rfea") else None)
+        return min(g, 0.8) if n is not None and n <= 500 else g
+    per = max((est(t["cfg"]) for t in todo), default=0.5)
     cap = max(1, int((avail - 2.0) // per))
     if cap < workers:
         print(f"  memory cap: {workers} -> {cap} workers ({avail:.1f} GB free, up to {per:g} GB per task)", flush=True)
