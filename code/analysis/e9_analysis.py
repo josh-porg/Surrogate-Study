@@ -162,6 +162,8 @@ def cost_section(df):
         g = df[sel]
         S = g.assign(ok=g.regret < OK).pivot_table(index="opt", columns="cp", values="ok", aggfunc="mean")
         S = S[[c for c in (10, 50, 500) if c in S.columns]].add_prefix("success_")
+        if S.empty or S.shape[1] == 0:                        # interim runs: a group with no rows yet
+            out += [f"### {lab}: no records yet\n"]; continue
         f2 = full[sel[full.index]]
         C = f2.groupby("opt").agg(used_median=("used", "median"), past_cap=("used", lambda x: (x > 1.0001).mean()),
                                   wall_s=("wall", "median"))
