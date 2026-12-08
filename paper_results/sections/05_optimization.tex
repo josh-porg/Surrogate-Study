@@ -1,0 +1,63 @@
+\section{Optimization}
+\label{sec:optimization}
+
+\subsection{Accuracy is a weak proxy for decision quality (E9)}
+Sixteen surrogates are fitted once on $10d$ or $50d$ points of 38 problems (ten shifted instances, two noise levels), and
+seventeen optimizers then run on each for up to $500d$ surrogate evaluations; the design is scored on the true function.
+With its best optimizer, the PRESS-weighted ensemble of surrogates succeeds in 51\,\% of tasks, SMT kriging in 48\,\% and
+the network ensemble in 46\,\%; the tree ensembles reach only 19--20\,\%. Across surrogates in each setting, the rank
+correlation between test error and regret has median 0.46: accuracy tells part of the story. Optimizing the surrogate
+returns a better design than the best training sample in 69\,\% of tasks, and 37 different surrogate--optimizer pairs are
+best on the 38 problems. The variance decomposition makes the point quantitatively: the problem explains 49\,\% of the
+variance of log regret and the instance 34\,\%, the surrogate--problem interaction 10\,\% and the surrogate main effect
+only 3\,\%; and, unlike accuracy, the surrogate-dependent part is not predictable from problem category and dimension
+(13\,\% for unseen problems, below the 20\,\% a single best surrogate captures). Selecting a surrogate for optimization
+needs landscape features (Section~\ref{sec:guide}).
+
+\paragraph{Optimizers and gradients.} On a fitted surrogate the optimizer matters little (the top ten are within 0.03 in
+success rate). The surrogate's own gradient beats finite differences of it (IPOPT: regret ratio 0.46). Counting cost,
+L-BFGS-B and SLSQP with surrogate gradients lead at small budgets ($10d$ evaluations), and population methods such as
+particle swarms lead only at the full $500d$.
+
+\paragraph{Interim: 133 more problems (E9x, 63\,\% complete).} The pattern holds on the extension: SMT kriging leads
+(66\,\% success; but it is restricted to $n\le500$, so its average excludes the largest designs and needs a paired
+comparison), followed by the heteroscedastic GP, SMT-KPLS, the GP and the ensemble (53--54\,\%); the rational learner is
+mid-table (51\,\%) despite its accuracy advantage on rational structure; trees trail (27--41\,\%); the accuracy--regret rank
+correlation has median 0.56.
+
+\subsection{Fit once, manage the loop, or optimize directly (E9b)}
+With the same budget of true evaluations ($50d$), loops that keep querying the true function succeed more often than any
+fit-once pipeline: trust-region model management 71\,\%, DYCORS 67\,\%, TuRBO 64\,\%, EGO 62\,\%, against 59\,\% for the best
+fit-once surrogate and optimizer and 28\,\% for Sobol' or random sampling. DYCORS leads at $10d$ (58\,\%) and its loop costs a
+tenth of EGO's (59\,s against 618\,s per run at $d=10$). But COBYLA run directly on the true function, without exact
+gradients, matches the best loop (72\,\% at $50d$): on these benchmarks a managed loop pays against fitting once, and
+against direct optimization only when evaluations are expensive enough to make $50d$ of them unaffordable. A
+bootstrapped-kriging EGO \cite{kleijnen2012expected} was 31 times worse than plain EGO, but its acquisition search was also
+weaker; the control that separates the two is queued.
+
+\subsection{Upscaling for optimization (E8)}
+Upscaling builds a smooth, cheap representation from a fitted learner's predictions. For tree ensembles, whose gradient
+is zero almost everywhere, it helps a great deal: on the same task and optimizer, regret falls to 0.05--0.07 times with a
+partition of unity of local quadratics, 0.18--0.26 times with a smoothing spline (two dimensions), 0.34--0.36 times with a
+cubic tensor spline and 0.45--0.81 times with sparse or tensor-train grids (all $p<0.03$), while the gradient error drops
+from 1.3--6.1 to 0.6--0.9. Success rises from 0.23--0.30 to 0.38--0.47, still short of an un-upscaled GP (0.54) or network
+ensemble (0.55): smoothing rescues a tree one is committed to, but choosing a smooth learner is better. Smooth learners
+gain nothing (ratios 0.96--1.23). Two ``upscalers'' that refit the raw data instead of the learner score identically for
+every learner; the better of them, an ensemble of cubic RBFs on random halves of the data, beats every smoothed tree,
+which says \emph{replace} the tree rather than smooth it.
+
+For the GP the case for upscaling is computational. A representation built from $M$ model calls repays its construction
+after about $M$ optimizer evaluations (review, Section~8b), so a tensor spline paid immediately in two dimensions
+($M=144$--$576$; optimizer time 5.5\,s $\to$ 1.6\,s at unchanged accuracy) and not in five ($M\approx2.5\cdot10^5$), and a
+Smolyak grid evaluated through a global basis was slower than every GP it upscaled. E8's GPs have at most 500 points;
+the regime where the saving matters ($n=10^4$--$10^5$) is tested in E8n (queued).
+
+\subsection{How the optimizer should consume the model (E15)}
+On smooth surrogates the plain interface---the predictive mean, optimized by L-BFGS-B or CMA-ES---is as good as anything
+(success 0.44--0.49). Pessimistic, distance-guarded, Langevin, smoothed-gradient and consensus-based searches are worse
+there, with 1.2--26 times the regret. Certified global optimization of the trained model does not help: branch-and-bound
+certifies the GP's global optimum in 77\,\% of tasks, and that design has 1.07 times the true regret of a multistart local
+optimum, while it over-promises its value in 74\,\% of picks---the optimizer's curse in its purest form. Tree ensembles
+are the exception: their exact mixed-integer optimum halves the regret of a gradient method (0.56; 0.51 when certified), as
+do CMA-ES and smoothed Adam, but trees still succeed in only 13--19\,\% of tasks. The exact optimum of a ReLU network is
+worse (2.08 times the regret), because the ReLU network is a weaker model than the smooth network ensemble.

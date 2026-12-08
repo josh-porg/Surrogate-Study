@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec:intro}
+
+Surrogate models stand in for expensive simulations inside design loops, and the choice among them is usually justified
+by test accuracy on a handful of problems. The companion review surveys the methods and the reasons different fields
+prefer different families: engineering practice favours Gaussian processes (kriging), tabular machine learning favours
+tree ensembles. A finite-element sizing study \cite[Sec.~14.3, App.~G]{poznanski2026towards} found gradient-boosted trees
+out-predicting every Gaussian-process variant on real data while losing on smooth synthetic surfaces, and assumed, as most
+of the literature does, that the most accurate surrogate gives the best design.
+
+This paper tests that assumption and the conditions under which each method wins. Its premises are that the object of
+a surrogate in design is the decision it supports, so pipelines are scored by the true-function regret of the design they
+return at matched simulation cost; that test error is scored against the clean truth, not noisy held-out data (which, in
+the thesis study, compressed every gap between methods; Section~\ref{sec:errata}); and that a benchmark should explain its
+variation, not only rank methods. We vary the problem class and landscape features, dimension and sample budget, noise
+level and type, fidelity structure and cost ratio, the sampling scout and the model it feeds, the upscaling from learner
+to optimizer-ready surrogate, the optimizer, and the way the optimizer consumes the model.
+
+The contributions are: (i) corrected results of the thesis study; (ii) a factorial variance decomposition showing that
+``no universal winner'' and ``predictable'' both hold for accuracy, and quantifying each; (iii) evidence that optimization
+quality is only moderately tied to accuracy and is not predictable from coarse problem features; (iv) controlled
+comparisons of adaptive sampling, multi-fidelity, self-designing and upscaling methods, including the methods current
+reviews recommend; (v) a cost model, verified against measured times, for when an optimizer-ready representation repays
+its construction; and (vi) a preliminary selection guide keyed to measurable features. Results marked interim will be
+updated when the remaining runs finish (Section~\ref{sec:status}).

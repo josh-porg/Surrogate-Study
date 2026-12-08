@@ -83,7 +83,7 @@ Status keys: `todo` · `doing` · `done` · `blocked`.
 ## Phase 5 — Writing and submission
 | # | Task | Status |
 |---|---|---|
-| 5.1 | Paper skeleton (LaTeX, AIAA or Elsevier template — decide venue) | todo |
+| 5.1 | Paper skeleton (LaTeX, AIAA or Elsevier template — decide venue) | in progress: review `paper/` (39 pp.) and study paper `paper_results/` (13 pp., interim results, 2026-12-07); venue still open |
 | 5.2 | Figures: pipeline diagram, taxonomy map, CD diagrams, scaling-law plots, decision chart | todo |
 | 5.3 | Internal review; send draft to Alonso / Needels | todo |
 | 5.4 | Code + data release (Zenodo DOI) | todo |

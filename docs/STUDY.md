@@ -896,3 +896,19 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - Also added before those experiments run: gp_add2, gp_anova and rs_hdmr to E7; gp_add1 and gp_anova to E4
       mechanisms (rotation destroys additive structure; uninformative inputs test their ARD).
     - Queue: … → E7_data → E16 → E14x → E9xf.
+- **D-26 · 2026-12-07 · Papers updated with the results so far** (author's request).
+  - **Review (`paper/`, 39 pp.):**
+    - the literature brought in since: Fuhg et al.'s recommendations, MIPT, SFCVT, MASA, ALM vs ALC, deep-GP active
+      learning, toolbox defaults and batch fantasising (§3); SMT MFK, implementation dependence, NARGP vs MF-DGP and
+      transfer learning (§4); a new ANOVA/HDMR paragraph (§2); benchmark methodology (variance decomposition, fANOVA,
+      CTR23) and the pointer to the companion paper (§9);
+    - the abstract now mentions ANOVA/HDMR, the complexity analysis and the companion paper.
+  - **Study paper (new, `paper_results/`, 13 pp., interim):**
+    - abstract, introduction and design (with the experiments table);
+    - accuracy: errata, E3 selection, E3s sensitivity, the ANOVA decomposition table, E12–E14;
+    - sampling and multi-fidelity: the E5x table, the E6/E6x table, the SMT control and the pilot-r² rule;
+    - optimization: E9 with its ANOVA, interim E9x, E9b, E8 and E15;
+    - real data: R-AIR, plus R-FEA and E7 in progress;
+    - a preliminary selection guide, threats to validity and the status of the remaining runs.
+  - Both share `paper/refs.bib` (9 entries added; those marked ○ in SOURCES are still to verify). Both build with no
+    undefined references.

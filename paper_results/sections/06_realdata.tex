@@ -1,0 +1,24 @@
+\section{Real data}
+\label{sec:realdata}
+
+\paragraph{Aircraft performance (R-AIR, E4).} Every E3 learner was fitted to three weight-fraction targets of a
+historical aircraft dataset that is strongly imbalanced by engine type, in three settings: as recorded, with
+inverse-frequency stratum weights, and subsampled to equal engine-type counts (20 paired splits each). Extra-trees win
+the fuel- and payload-fraction targets in every setting and metric (NRMSE 0.31--0.40 and 0.40--0.54), ahead of CatBoost by
+3--11\,\% and the GP by 4--43\,\%, the GP worst under weighting. On the empty-weight fraction the winner changes with the
+setting, but all leaders are within a few per cent and the errors are high (0.73--0.91). Debiasing reshuffles the middle
+of the ranking but not its top (Spearman 0.70--0.86 between settings). This is the real-data counterpart of the synthetic
+result: trees win on discontinuities and regime changes, which a mixture of engine types is. Polynomial chaos with
+least-angle regression was infeasible within the time limit on these inputs.
+
+\paragraph{Finite-element sizing (R-FEA, E11; in progress).} The thesis's 623 physical runs carry a closed-form
+low-fidelity value at every run. Three uses of it are compared for every learner (ignore it, learn the ratio of the two
+as in the thesis, or add it as an input), as are all multi-fidelity methods of Section~\ref{sec:sampling} with the
+closed-form value as a free low fidelity, and retrospective active learning with every scout. Runs are 80\,\% complete
+for the learner arm. In a smoke test SMT's multi-fidelity kriging with 20 finite-element runs reaches a relative error of
+0.23 against 0.38 for the closed-form model alone.
+
+\paragraph{Public tabular data (E7; queued).} The change-of-basis and learned-encoder methods (projection pursuit, active
+subspaces, deep kernel learning, warped and deep GPs, Kolmogorov--Arnold networks, sparse Fourier recovery, low-rank
+tensor formats) are tested at $n=10^3$--$3\cdot10^4$ on twelve analytic problems and nine CTR23 datasets, against the
+reference learners---the regime in which they should work and which the main study ($n\le1000$) does not reach.

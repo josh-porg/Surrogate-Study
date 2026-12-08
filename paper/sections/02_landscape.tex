@@ -40,6 +40,18 @@ noisy data \cite{eilers1996flexible}; additive models and thin-plate regression 
 that represent kinks exactly, and projection pursuit regression \cite{friedman1981projection} sums ridge functions
 of learned projections---an early learned change of basis (Section~\ref{sec:latent}).
 
+\paragraph{Chemistry and sensitivity analysis $\rightarrow$ ANOVA and HDMR expansions.}
+The functional ANOVA decomposition $f=f_0+\sum_i f_i(x_i)+\sum_{i<j}f_{ij}(x_i,x_j)+\cdots$ underlies Sobol' indices and
+a family of surrogates built on it. High-dimensional model representation (HDMR) truncates it at low order: cut-HDMR
+evaluates the function along lines and planes through a reference point and is therefore a self-designing method
+\cite{rabitz1999general}, while random-sampling HDMR fits the low-order component functions to scattered data in
+orthonormal polynomials \cite{li2001high}. Polynomial chaos carries the same decomposition, since grouping its terms by
+their inputs gives the ANOVA components \cite{sudret2008global}. In the GP family, additive kernels assign one variance
+to each interaction order \cite{duvenaud2011additive} and ANOVA kernels make the components orthogonal
+\cite{durrande2013anova}. These methods win when the response is dominated by low-order interactions---a structure
+engineering responses often have and a generic kernel or tree ensemble does not exploit---and lose it under rotations
+of the inputs.
+
 \paragraph{Machine learning $\rightarrow$ trees, ensembles, neural networks, foundation models.}
 Regression trees \cite{breiman1984classification} partition the input space into boxes; bagging them gives random
 forests \cite{breiman2001random,biau2016random}, boosting them gives gradient-boosting machines

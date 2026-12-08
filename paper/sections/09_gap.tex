@@ -11,6 +11,14 @@ model (its mean, a sampled member, a smoothed or risk-adjusted value, or an exac
 gradients it uses, and how far the surrogate's promised optimum falls short of the true value
 (Section~\ref{sec:ensembles})---and scores complete pipelines by true-function regret per unit simulation cost,
 while explaining the persistent disagreement between engineering practice (Gaussian processes) and tabular machine
-learning (tree ensembles). The study part of this paper does this on the Surjanovic--Bingham functions, the
-multi-fidelity analytical benchmarks, and two real engineering datasets: coupled finite-element sizing of an inflatable
-ramjet duct, which carries a closed-form low-fidelity model at every point, and historical aircraft performance data.
+learning (tree ensembles). Benchmarks of this kind usually report who wins; few explain how much of the variation in
+performance is due to the method, the problem, the data and their interactions. A variance decomposition (factorial
+ANOVA, or the functional ANOVA of a fitted performance model used to rank hyperparameter importance in AutoML
+\cite{hutter2014efficient}) answers both halves of ``no universal winner, but predictable'': the first is a
+method--problem interaction larger than the method main effect, the second is how much of that interaction measurable
+problem features explain for unseen problems. Rank-based comparisons across problems \cite{demsar2006statistical} and
+Bayesian signed-rank tests \cite{benavoli2017time} complement it, and curated tabular suites \cite{fischer2023openml}
+provide the large-sample real data on which learned encoders should be tested. The companion study paper does this on
+the Surjanovic--Bingham functions, feature probes and engineering functions, the multi-fidelity analytical benchmarks,
+public tabular regression data, and two real engineering datasets: coupled finite-element sizing of an inflatable ramjet
+duct, which carries a closed-form low-fidelity model at every point, and historical aircraft performance data.

@@ -1,0 +1,106 @@
+\section{Accuracy}
+\label{sec:accuracy}
+
+\subsection{The thesis study, corrected (E1)}
+\label{sec:errata}
+With the thesis's own code, 71 of 72 published canonical cells reproduce within their confidence intervals
+\cite[App.~G]{poznanski2026towards}. The published errors were, however, cross-validated against noisy targets. Scored
+against the clean truth over 30 seeds, true relative errors are 2--4 times smaller (Gaussian process 0.8--2.4\,\% against
+the published 3.0--3.8\,\%), and per-surface rankings barely change (Spearman 0.91--0.99). The 3\,\% noise floor had
+\emph{compressed} the gaps: the Gaussian process's lead over gradient boosting on the smooth surface is 2.4-fold on the
+clean truth against 1.2-fold as published. The thesis's ranking stands and is stronger; its magnitudes do not.
+
+\subsection{No universal winner, but structured (E2, E3, E3x)}
+Across 169 problems with complete cells at $n\le1000$, 37 of 38 shortlisted methods are best in at least one cell.
+Method rankings agree only weakly across problems (Kendall's $W=0.37$, CI 0.34--0.42), more within the polynomial-like
+(0.82) and smooth (0.64) problem types than within the rugged one (0.39). The Gaussian-process champion beats every other
+family's champion on average (geometric-mean error ratio 0.37--0.61, Holm-corrected $p\le2\cdot10^{-19}$) and is within
+1.5 times the per-cell best in 83\,\% of cells, against 45\,\% for the tree champion (Figure~\ref{fig:profiles}), yet the
+per-problem effects are wide and the winner moves with the suite: polynomial chaos with least-angle regression is tenth on
+the core set and first on the extension. Tree ensembles win discontinuities (74\,\% of cells) and steep ridges and drops
+(73\,\%), and are strongest at five samples per dimension (43\,\%), fading with data (10\,\% at 300); networks rise with
+data (3--6\,\% at $\le20$ samples per dimension, 34\,\% at 300).
+
+Selection pays. Scored out of sample, a single best method is on average 2.79 times the per-cell oracle (worst problem
+decile 15.5 times); the best method per nominal category 2.07; per data-driven problem type (26 types) 1.61; per problem
+1.19. Every policy beats the single best (Holm $p\le4\cdot10^{-6}$), and data-driven types beat nominal categories
+(ratio 1.41, CI 1.11--1.88).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\linewidth]{E3_performance_profiles.png}
+\caption{Performance profiles of the family champions on E3 (share of cells within a factor $\tau$ of the per-cell best).}
+\label{fig:profiles}
+\end{figure}
+
+\paragraph{Sensitivity to configuration budgets (E3s).} A 30-trial random search lowers CatBoost's error by 11\,\% and
+XGBoost's by 8\,\% at 86 and 16 times the fit time; ten network members instead of five lower it by 5\,\%. Five ML-II
+restarts lower the GP family's error by 2--11\,\% at three times the fit time and rescue 2--6\,\% of fits by more than a
+factor of two. Neither change moves the ranking: trees beat the best GP-family configuration in 1--2 points more cells
+after tuning, and the GP family's lead over trees widens slightly after restarts. The main study's margins are
+therefore not artefacts of under-tuned trees, and its GP margins are conservative.
+
+\subsection{Explaining the variation}
+\label{sec:anova}
+Table~\ref{tab:anova} decomposes the variance of log test error on the complete block of 39 methods, 79 problems, five
+sample sizes (5--100 points per dimension) and three noise settings, with seeds as replication. The problem explains
+most (24\,\%), followed by the method--problem interaction (18\,\%); the method main effect is 11\,\%, and all
+interactions involving the method together are 37\,\%, 3.4 times the main effect. The second block, 21 problems under all
+11 noise settings, agrees (method--problem 15\,\% against method 14\,\%), and the noise type adds at most 2\,\% through
+any term. This is ``no universal winner'' in numbers: which method is better depends on the problem more than any method
+is better overall.
+
+It is also predictable. Let the method-dependent part be each method's log error minus the mean over methods in its cell.
+A gradient-boosted model of it on the method, the problem category, the dimension, the sample size and the noise setting,
+cross-validated so that test problems are never seen in training, explains 61\,\% of its variance; with whole
+categories held out, 40\,\%. A single best method captures 22\,\%. The functional ANOVA of a fitted performance model
+\cite{hutter2014efficient} ranks the factors: problem category 25\,\%, method 17\,\%, sample size 11\,\%,
+method $\times$ category 11\,\%, method $\times$ sample size 8\,\%.
+
+\begin{table}[ht]
+\centering\small
+\caption{Variance decomposition of log NRMSE (E3 complete block: 39 methods $\times$ 79 problems $\times$ 5 sample sizes
+$\times$ 3 noise settings, 10 seeds). M method, P problem, N samples per dimension, S noise.}
+\label{tab:anova}
+\begin{tabular}{@{}lr@{\hspace{2em}}lr@{}}
+\toprule
+Term & Share & Term & Share \\
+\midrule
+P & 0.242 & M$\times$N & 0.040 \\
+M$\times$P & 0.181 & M$\times$P$\times$N$\times$S & 0.019 \\
+Seed (replication) & 0.137 & P$\times$N & 0.019 \\
+M & 0.108 & P$\times$S & 0.016 \\
+N & 0.090 & M$\times$S & 0.010 \\
+M$\times$P$\times$N & 0.071 & S & 0.009 \\
+M$\times$P$\times$S & 0.050 & others & $<0.01$ \\
+\midrule
+\multicolumn{4}{@{}l}{All terms with M: 0.374 (3.4 $\times$ the M main effect). Predictable share of the method-dependent
+part:} \\
+\multicolumn{4}{@{}l}{0.61 for unseen problems, 0.40 for unseen categories; single best method 0.22.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structure-specific methods}
+\paragraph{Rational surrogates (E12).} Where the response has rational structure, the best rational configuration beats
+the best reference learner in 88\,\% of noise-free cells (to machine precision), 81--83\,\% at 0.1--1\,\% noise and
+67\,\% at 10\,\% noise (geometric-mean ratio 0.85). On problems without that structure they help only on clean data (52\,\%
+of cells) and lose with noise (5--38\,\%). Least-squares rational fitting is the workhorse and its Tikhonov-regularised
+form the most noise-robust; univariate AAA collapses with noise unless replaced by its robust profiles. New pairings
+(additive AAA, a GP with an AAA mean, ridge AAA) track their parent methods without beating them.
+
+\paragraph{Gradient-enhanced surrogates (E13).} Gradients always help on the same points (error ratio 0.11--0.58). At the
+cost of an adjoint (one extra evaluation per gradient), the gradient-enhanced version beats the same method given twice
+the points in 72\,\% of cells for gradient-enhanced kriging, 70\,\% for Sobolev-trained networks and 58\,\% for Hermite
+RBFs, while gradient-enhanced PCE is even. At finite-difference cost ($d+1$ evaluations) they mostly lose. The gain is
+largest on smooth, noise-free problems; on rugged ones (Ackley, Levy, Rastrigin, Griewank) gradients hurt. Gradients
+are worth having when an adjoint provides them; finite-difference evaluations are better spent as extra samples.
+
+\paragraph{Self-designing interpolants (E14).} A Smolyak sparse grid, which chooses its own points, dominates smooth,
+low-dimensional, noise-free problems (errors of $10^{-4}$--$10^{-5}$ on Branin, Goldstein--Price, Rosenbrock), loses badly
+with 1\,\% noise (3.6--7 times the best learner on a Sobol' design) and on steps and kinks. TT-cross wins on low-rank
+products (0.01 times the best baseline, 61\,\% of cells) and additive functions and fails elsewhere at small budgets. The
+best method per problem is the GP on 8 problems, Smolyak on 7, TT-cross on 6, PCE on 4, CatBoost on 2 and RBF on 1:
+structure-specific tools for known structure and clean data. A second-order cut-HDMR and ANOVA-structured learners
+(additive and ANOVA-kernel GPs, random-sampling HDMR) are queued (E14x, E16); in smoke tests the additive GP reaches
+NRMSE $10^{-4}$ on a five-dimensional additive problem where the standard GP reaches 0.13.

@@ -1,0 +1,29 @@
+\section{A preliminary selection guide}
+\label{sec:guide}
+
+The following recommendations are keyed to quantities a user can measure or knows before spending the budget. They
+summarise the results above and will be replaced by the learned selector (E10), which is trained on landscape features of
+the initial design once the remaining experiments finish.
+
+\begin{table}[ht]
+\centering\small
+\caption{Preliminary recommendations. ``Prefer'' means best or near-best on that structure in our runs, not universally.}
+\label{tab:guide}
+\begin{tabular}{@{}p{0.34\linewidth}p{0.6\linewidth}@{}}
+\toprule
+Situation & Recommendation \\
+\midrule
+Smooth or kinked response, few samples per dimension & A GP-family model (SMT kriging up to $n\approx500$; heteroscedastic GP with noise). \\
+Discontinuities, regime changes, steep ridges & Boosted trees or extra-trees; real tabular data with mixed populations. \\
+Polynomial-like response, low noise & Sparse polynomial chaos or a quadratic response surface. \\
+Rational structure (resonances, poles) & Regularised least-squares rational fits. \\
+Known additive or low-rank structure, clean data & Additive/ANOVA-kernel GP, cut-HDMR, TT-cross, Smolyak grids. \\
+Many samples per dimension ($\geq100$) & Network ensembles trained with L-BFGS become competitive. \\
+Gradients available & Use them if an adjoint gives them; spend finite-difference evaluations on samples instead. \\
+Adaptive sampling & Sobol' or maximin first; integrated variance or LOLA-Voronoi add under 10\,\%; refit within batches; avoid tree-committee scouts. \\
+A cheap low fidelity & Pilot $r^2\geq0.99$ on the first high-fidelity points $\Rightarrow$ co-kriging (a well-configured implementation); otherwise all budget to high fidelity. Never for nonlinear relations. \\
+Optimizing a surrogate & Mean $+$ L-BFGS-B or CMA-ES with the surrogate's gradient; do not certify the model's global optimum; smooth a tree model before optimizing it, or replace it. \\
+Evaluations affordable in the hundreds & Run a managed loop (trust-region management, DYCORS) or optimize directly. \\
+\bottomrule
+\end{tabular}
+\end{table}

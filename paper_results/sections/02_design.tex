@@ -1,0 +1,67 @@
+\section{Study design}
+\label{sec:design}
+
+\paragraph{Problems.} 171 analytic problems with $d=1$--$13$: 61 feature probes built to favour or defeat particular
+families (additive, low-rank, ridge, rotated ridge, axis-aligned and oblique steps, kinks, poles, regimes, multiscale,
+non-stationary, Fourier-sparse, GP and tree prior draws), 88 functions of the Surjanovic--Bingham library in two and more
+dimensions, 10 rational-structure problems, 6 engineering functions (borehole, piston, OTL circuit, wing weight and
+others) and 6 surrogates of the thesis surfaces. The 82-problem core set carries the main accuracy study (E3); the other
+89 extend it (E3x). Multi-fidelity experiments use 27 bi-fidelity pairs: 11 from the mf2 collection \cite{vanrijn2020mf2}
+and 16 constructed pairs (linear, weakly correlated, nonlinear and input-shifted relations on four bases). Real data
+are the finite-element cache of the thesis (623 physical runs of a coupled duct-sizing model, with a closed-form
+low-fidelity value at every run; R-FEA), historical aircraft performance data (R-AIR), and nine numeric datasets of the
+OpenML-CTR23 suite with $10^3$--$10^5$ rows \cite{fischer2023openml}.
+
+\paragraph{Methods.} 73 learners from 26 families (Gaussian processes and kriging, tree ensembles, networks, polynomial
+and sparse bases, splines and additive models, RBF and local interpolators, rational approximants, ridge and latent
+models, ANOVA/HDMR expansions, ensembles of surrogates, foundation models), screened on a fixed grid (E2) before the main
+study; 13 sampling scouts; 13 multi-fidelity methods; 3 self-designing interpolants; 9 upscalers; 17 optimizers, of which
+the gradient-based ones run with finite-difference and with surrogate gradients; and 12 strategies for how the optimizer
+consumes the model, including exact mixed-integer and branch-and-bound global optimization of the trained model.
+
+\paragraph{Metrics.} Accuracy is the normalised root-mean-square error against the clean truth on 4\,096 Sobol' test
+points (NRMSE $=$ RMSE$/\mathrm{std}(f)$). Optimization is scored on the true function: regret of the returned design,
+normalised by $\mathrm{std}(f)$, on shifted instances with a confirmed reference optimum; success means regret $<10^{-2}$.
+Costs are counted in true-function evaluations (multi-fidelity: high-fidelity equivalents at the pair's cost ratio) and,
+where relevant, surrogate evaluations, with the incumbent recorded when the evaluation counter reaches each checkpoint so
+that overshooting a budget earns nothing.
+
+\paragraph{Inference.} Designs, noise draws, test sets and optimizer starts depend only on the seed, so every comparison
+is paired. Tests use the problem as the unit (cells averaged in log space; Wilcoxon signed-rank, Holm correction),
+selection policies are scored out of sample (chosen on seeds 0--4, scored on 5--9, leave-one-problem-out), and variation
+is decomposed by factorial ANOVA and fANOVA (Section~\ref{sec:anova}).
+
+\paragraph{Computation and integrity.} The runner turns configurations into content-hashed tasks and records one JSON
+line per task, so runs resume and shard across free cloud CPU sessions; real data never leave the author's machine. A
+bug log records every defect found, its effect and its fix (\texttt{docs/BUGS.md}); those that changed results are listed
+in Section~\ref{sec:validity}. Table~\ref{tab:experiments} lists the experiments.
+
+\begin{table}[ht]
+\centering\small
+\caption{Experiments. Task = one fitted pipeline (and, for optimization, all optimizers on it). Status as of this draft.}
+\label{tab:experiments}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrl@{}}
+\toprule
+ID & Question & Tasks & Status \\
+\midrule
+E1 & Thesis study reproduced, then scored against clean truth & 4\,680 & done \\
+E2 & Learner screening (fixed grid) & 69\,840 & done \\
+E3, E3x & Learners on 171 problems $\times$ $n$ $\times$ noise $\times$ 10 seeds & 2.03\,M & done \\
+E3s & Sensitivity: tuning budget for trees/networks; ML-II restarts for GPs & 81\,290 & done \\
+E4 & R-AIR bias arm; mechanism probes for ``trees beat GPs'' & 7\,380; 45\,600 & done; queued \\
+E5, E5x & Adaptive sampling: scout $\times$ deliverable; batch fix and recommended methods & 8\,580 & done \\
+E6, E6x & Multi-fidelity methods at matched cost; SMT control; AR(1) ablation & 34\,000 & done; ablation queued \\
+E7 & Change-of-basis methods at $n=10^3$--$3\cdot10^4$; CTR23 data & 27\,700 & queued \\
+E8, E8n & Upscaling for optimization; cost at large $n$ & 7\,840; 105 & done; queued \\
+E9, E9x & Optimization on the surrogate (38 and 133 problems) & 24\,700; 97\,000 & done; running \\
+E9b & Surrogate-managed loops vs fit-once vs direct optimization & 5\,160 & done \\
+E11 & Real FEA data: learners, free low fidelity, multi-fidelity, active learning & 13\,000 & running \\
+E12 & Rational surrogates & 80\,640 & done \\
+E13 & Gradient-enhanced surrogates at matched cost & 23\,760 & done \\
+E14, E14x & Self-designing interpolants (Smolyak, TT-cross, cut-HDMR) & 5\,544 & done; cut-HDMR queued \\
+E15 & The surrogate--optimizer interface, exact model optimization & 9\,120 & done \\
+E16 & ANOVA-structured learners on E3's cells & 45\,160 & queued \\
+\bottomrule
+\end{tabular}}
+\end{table}

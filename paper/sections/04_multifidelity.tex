@@ -16,12 +16,20 @@ closed-form thickness---is exactly a multiplicative bridge, an unnamed multi-fid
 \paragraph{Autoregressive co-kriging.} Kennedy and O'Hagan model each level as a scaled previous level plus an independent
 GP discrepancy \cite{kennedy2000predicting}; Forrester, S\'obester and Keane brought it to optimization
 \cite{forrester2007multi}; Le Gratiet and Garnier showed a recursive formulation gives the same predictor with
-independent, cheaper fits \cite{legratiet2014recursive}; Han and G\"ortz's hierarchical kriging uses the low-fidelity
-predictor as the trend \cite{han2012hierarchical}.
+independent, cheaper fits \cite{legratiet2014recursive}, with a scaling $\rho(x)$ that may itself be a regression on
+the inputs; Han and G\"ortz's hierarchical kriging uses the low-fidelity predictor as the trend \cite{han2012hierarchical}.
+In engineering practice the recursive model is most often used through the multi-fidelity kriging of the SMT toolbox
+\cite{bouhlel2019smt,saves2024smt}. Its predictions depend on choices a model description leaves open---the
+correlation kernel, the regression trend of each level, the nugget and the hyperparameter search---so two
+implementations of ``AR(1) co-kriging'' need not agree.
 
 \paragraph{Nonlinear fusion.} When fidelities are related nonlinearly, NARGP feeds the low-fidelity prediction into the
 high-fidelity kernel \cite{perdikaris2017nonlinear}, deep GPs generalise it \cite{cutajar2019deep}, and composite neural
-networks learn linear and nonlinear correlations in parallel \cite{meng2020composite}. Space mapping aligns inputs instead
+networks learn linear and nonlinear correlations in parallel \cite{meng2020composite}. The deep-GP version's own
+benchmarks favour it mainly when high-fidelity data are very scarce \cite{cutajar2019deep}; an independent comparison
+found NARGP more accurate, the deep GP having many more hyperparameters to fit \cite{brevault2020overview}. A network
+pre-trained on low-fidelity data and fine-tuned on high-fidelity data (transfer learning) is the common neural-network
+practice. Space mapping aligns inputs instead
 of outputs \cite{bandler1994space,koziel2008space}. For tree ensembles and generic learners, the simplest fusion---adding
 the low-fidelity prediction as an input feature---is natural but, to our knowledge, rarely benchmarked against
 co-kriging.

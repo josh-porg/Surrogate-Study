@@ -11,3 +11,12 @@ paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.synctex.gz
+paper_results/*.aux
+paper_results/*.bbl
+paper_results/*.blg
+paper_results/*.log
+paper_results/*.out
+paper_results/*.toc
+paper_results/*.synctex.gz
+paper_results/*.fdb_latexmk
+paper_results/*.fls

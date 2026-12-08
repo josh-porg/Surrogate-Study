@@ -32,7 +32,20 @@ learning \cite{mackay1992information}; integrated variance reduction \cite{cohn1
 \cite{krause2008near}; expected improvement for global fit \cite{lam2008sequential}; expected prediction error
 \cite{liu2017efficient}; local-nonlinearity-weighted Voronoi exploration \cite{crombecq2011novel}; Taylor-expansion
 error indicators \cite{mo2017taylor}; and cross-validation-based criteria \cite{legratiet2014recursive}. Fuhg et al.\
-conclude that success depends on the problem and the goal of the analysis \cite{fuhg2021state}. Moustapha et al.\ make the
+conclude that success depends on the problem and the goal of the analysis \cite{fuhg2021state}; among the schemes they
+benchmark, expected improvement for global fit and the model-free Monte Carlo intersite-projected-threshold design
+(MIPT) \cite{crombecq2011efficient} are reliable and need little tuning, a group including MEPE, the cross-validation
+criterion SFCVT \cite{aute2013cross}, the committee-based MASA \cite{eason2014adaptive} and TEAD \cite{mo2017taylor}
+reaches similar results, and LOLA-Voronoi and cross-validation Voronoi converge slowly. Crombecq et al.\ found that good
+sequential space-filling designs match the best one-shot designs \cite{crombecq2011efficient}. The variance criteria
+behave as the fixed-hyperparameter argument above predicts: integrated-variance (ALC) designs beat maximum-variance
+(ALM) designs, which push points to the boundary \cite{seo2000gaussian,gramacy2009adaptive}, and with a stationary GP any
+variance-driven design remains space-filling---adaptivity in the data needs a non-stationary model such as a deep GP
+\cite{sauer2023active}. The open toolkits reflect this: BoTorch and Emukit ship integrated posterior variance as their
+active-learning default. A practical detail decides results more often than it is reported: when points are added in
+batches, each batch member must see the earlier ones, for example by refitting on fantasised responses (the kriging
+believer \cite{ginsbourger2010kriging}); scoring a whole batch with one unrefitted model places its points around a
+single peak. Moustapha et al.\ make the
 same point for reliability, where 39 combinations of surrogate, reliability estimator, learning function and stopping
 rule were run on 20 problems: no strategy dominated, but feature-dependent recommendations emerged
 \cite{moustapha2022active}. Their modular decomposition is the template for our stage-swap ablation.
