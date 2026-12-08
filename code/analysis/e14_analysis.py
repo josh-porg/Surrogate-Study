@@ -27,7 +27,7 @@ from e3_learners import md  # noqa: E402
 
 CELL = ["problem", "budget", "level", "seed"]
 FL = 1e-10
-SELF = ("smolyak", "tt_cross")
+SELF = ("smolyak", "tt_cross", "cut_hdmr")          # cut_hdmr: E14x (D-25)
 BASE = ("gp", "pce_lars", "catboost", "rbf_tps")
 
 
@@ -40,7 +40,8 @@ def structure(p):
 
 def load():
     rows, seen = [], {}
-    for f in sorted((ROOT / "results" / "raw" / "E14_selfdesign").glob("*.jsonl")):
+    files = sorted((ROOT / "results" / "raw" / "E14_selfdesign").glob("*.jsonl")) +         sorted((ROOT / "results" / "raw" / "E14x_cut_hdmr").glob("*.jsonl"))
+    for f in files:
         for line in f.read_text(encoding="utf8").splitlines():
             try:
                 r = json.loads(line)
@@ -54,7 +55,7 @@ def load():
                          seed=c["seed"], method=c["method"], nrmse=r["nrmse"], n_used=r.get("n_used", c["budget"])))
     D = pd.DataFrame(rows)
     # Smolyak without noise is deterministic and ran once (seed 0): copy it to the other seeds' cells
-    s0 = D[(D.method == "smolyak") & (D.level == 0.0)]
+    s0 = D[D.method.isin(["smolyak", "cut_hdmr"]) & (D.level == 0.0)]   # both deterministic designs
     D = pd.concat([D] + [s0.assign(seed=s) for s in range(1, 5)], ignore_index=True)
     return D
 

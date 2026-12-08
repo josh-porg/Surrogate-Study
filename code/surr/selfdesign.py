@@ -224,5 +224,67 @@ class TTCross:
         return v[:, 0]
 
 
+@_reg
+class CutHDMR:
+    """Cut-HDMR to second order (Rabitz & Aliş 1999; Li et al. 2001), added 2026-12-07 (STUDY D-25). Reference point
+    x̄ = centre of the cube; first-order cuts f(x_i, x̄_-i) and second-order cuts f(x_i, x_j, x̄_rest) on m
+    Chebyshev-extreme nodes per axis (m odd, so x̄ is a node), components by inclusion-exclusion
+    f_i = F_i − f0, f_ij = G_ij − f_i − f_j − f0, each interpolated barycentrically. Budget: second-order cuts on m2
+    nodes per axis get at most half the budget (cost C(d,2)(m2−1)², m2 odd ≥ 3, else first order only); the
+    first-order cuts take the rest at m1 ≥ m2 nodes (cost d(m1−1)); f_i at the m2 nodes comes from the m1 interpolant.
+    A coarse second-order grid then cannot spoil the first-order resolution (additive functions stay exact)."""
+    name = "cut_hdmr"
+
+    def fit(self, f, d, budget, seed=0):
+        pairs = d * (d - 1) // 2
+        m2 = 3 if pairs and 1 + pairs * 4 <= budget / 2 else 0
+        while m2 and pairs * (m2 + 1) ** 2 <= budget / 2 and m2 < 33:
+            m2 += 2
+        rest = budget - 1 - (pairs * (m2 - 1) ** 2 if m2 else 0)
+        if m2:                                    # nested Chebyshev-extreme nodes: m1 − 1 = 2^j (m2 − 1), so the
+            m1 = m2                               # second-order grids reuse the axis points (cost (m2 − 1)² per pair)
+            while d * (2 * (m1 - 1)) <= rest and m1 < 257:
+                m1 = 2 * (m1 - 1) + 1
+        else:
+            m1 = min(1 + 2 * (rest // (2 * d)) if d else 1, 257)      # odd, so the centre is a node
+        if m1 < 3:
+            m1, m2 = (1, 0) if budget < 1 + 2 * d else (3, 0)
+        self.order = 0 if m1 == 1 else (2 if m2 else 1)
+        self.d, self.m1, self.m2 = d, m1, m2
+        F = _Counter(f, budget)
+        c = np.full(d, 0.5)
+        self.f0 = float(F(c[None])[0])
+        self.F1, self.F2 = [], {}
+        if self.order >= 1:
+            t1 = cc_nodes(m1)
+            for i in range(d):
+                P = np.tile(c, (m1, 1)); P[:, i] = t1
+                self.F1.append(F(P) - self.f0)
+        if self.order == 2:
+            t2 = cc_nodes(m2)
+            f1_at_t2 = [bary_matrix(t2, m1) @ self.F1[i] for i in range(d)]
+            for i in range(d):
+                for j in range(i + 1, d):
+                    A, B = np.meshgrid(t2, t2, indexing="ij")
+                    P = np.tile(c, (m2 * m2, 1)); P[:, i] = A.ravel(); P[:, j] = B.ravel()
+                    G = F(P).reshape(m2, m2) - self.f0
+                    self.F2[(i, j)] = G - f1_at_t2[i][:, None] - f1_at_t2[j][None, :]
+        self.n = F.n
+        return self
+
+    def predict(self, U):
+        U = np.atleast_2d(U)
+        out = np.full(len(U), self.f0)
+        if self.order == 0:
+            return out
+        for i in range(self.d):
+            out += bary_matrix(U[:, i], self.m1) @ self.F1[i]
+        if self.F2:
+            B = [bary_matrix(U[:, i], self.m2) for i in range(self.d)]
+            for (i, j), G in self.F2.items():
+                out += np.einsum("na,ab,nb->n", B[i], G, B[j])
+        return out
+
+
 def make(name):
     return REGISTRY[name]()

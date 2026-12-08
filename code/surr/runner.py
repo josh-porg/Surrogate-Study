@@ -464,7 +464,9 @@ def exp_E3s_tuning():
 E4_LEARNERS = [("gp", {}), ("hetgp", {}), ("smt_kpls", {}), ("catboost", {}), ("xgb", {}), ("rf", {}), ("extratrees", {}),
                ("mlp_ens", {"opt": "lbfgs"}), ("rbf_tps", {}), ("pce_lars", {}),
                # added 2026-11-28 before E4 ran (D-24): SMT kriging (E6 control), the E9 ensemble, the rational learner
-               ("smt_krg", {}), ("ens_press", {}), ("rat_ls", {})]
+               ("smt_krg", {}), ("ens_press", {}), ("rat_ls", {}),
+               # ANOVA learners (D-25): rotation destroys additive structure, extra inputs test their ARD
+               ("gp_add1", {}), ("gp_anova", {})]
 E4_TRANSFORMS = ["none", "smooth:0.05", "smooth:0.1", "smooth:0.2", "rotate", "uninf:2", "uninf:5", "uninf:15"]
 
 
@@ -673,7 +675,8 @@ E7_LEARNERS = [("ppr", {}), ("as_gp", {}), ("poly_ridge", {}), ("warped_gp", {})
                ("lowrank_cp", {}), ("ft_als", {}),
                ("gp", {}), ("sparse_gp", {}), ("smt_krg", {}), ("local_gp", {}), ("catboost", {}), ("xgb", {}),
                ("lgbm", {}), ("extratrees", {}), ("rf", {}), ("mlp_ens", {"opt": "lbfgs"}), ("krr", {}), ("svr", {}),
-               ("tabpfn", {}), ("rat_ls", {}), ("ens_press", {}), ("pce_lars", {}), ("rbf_tps", {})]
+               ("tabpfn", {}), ("rat_ls", {}), ("ens_press", {}), ("pce_lars", {}), ("rbf_tps", {}),
+               ("gp_add2", {}), ("gp_anova", {}), ("rs_hdmr", {})]          # ANOVA learners (D-25), before E7 ran
 E7_PROBLEMS = ["smooth_trig_d5", "rotated_ridge_d5", "axis_step_d5", "kink_floor_d5", "regime_d5", "fourier_sparse_d5",
                "lowrank_product_d5", "additive_d10", "gp_draw_d5", "borehole", "otlcircuit", "ackley_d5"]
 
@@ -690,6 +693,24 @@ def exp_E7_large():
                         rows.append(dict(kind="learner", exp="E7_large", problem=pn, learner=L, kw=kw, n=n, seed=sd,
                                          sampler="sobol", noise=noise, level=lvl))
     return rows
+
+
+ANOVA_LEARNERS = [("gp_add1", {}), ("gp_add2", {}), ("gp_anova", {}), ("rs_hdmr", {})]
+
+
+def exp_E16_anova():
+    """E16 (D-25): the ANOVA-structured learners (additive GPs of order 1 and 2, the full ANOVA-kernel GP, RS-HDMR) on
+    E3's own cells, seeds 0-4, so they are paired with every E3 method (same designs, noise draws and test sets)."""
+    rows = []
+    for c in exp_E3_learners(seeds=range(5)):
+        if c["learner"] == "gp" and not c.get("kw"):
+            rows += [{**c, "exp": "E16_anova", "learner": L, "kw": kw} for L, kw in ANOVA_LEARNERS]
+    return rows
+
+
+def exp_E14x_cut_hdmr():
+    """E14x (D-25): Cut-HDMR (second order, self-designing) on E14's cells, paired with Smolyak and TT-cross."""
+    return [{**c, "exp": "E14x_cut_hdmr", "method": "cut_hdmr"} for c in exp_E14_selfdesign() if c["method"] == "smolyak"]
 
 
 def exp_E7_data():
@@ -952,7 +973,8 @@ EXPERIMENTS = {"E0_timing": exp_E0_timing, "E1_canon": exp_E1_canon, "E2a_learne
                "E9b_managed": exp_E9b_managed, "E9_ipopt": exp_E9_ipopt,
                "E15_coupling": exp_E15_coupling, "E5x_sampling": exp_E5x_sampling, "E6x_mf": exp_E6x_mf,
                "E9xf_optim": exp_E9xf_optim, "E11_mf": exp_E11_mf, "E6_abl": exp_E6_abl, "E9b_ctrl": exp_E9b_ctrl,
-               "E8n": exp_E8n, "E7_large": exp_E7_large, "E7_data": exp_E7_data}
+               "E8n": exp_E8n, "E7_large": exp_E7_large, "E7_data": exp_E7_data, "E16_anova": exp_E16_anova,
+               "E14x_cut_hdmr": exp_E14x_cut_hdmr}
 
 
 # ── driver ────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -860,3 +860,39 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - Laptop: E11_fea → E11_mf → E11_al → E10 features.
     - E10 (the selector) is to be re-planned once these finish, so that it trains on the extended outcomes.
   - **Smoke tests:** `code/tests/test_extensions_d24.py`, one task of every new kind.
+- **D-25 · 2026-12-07 · ANOVA: the variance decomposition of the benchmark, and ANOVA-structured learners**
+  (author's request, both parts).
+  - **Analysis (`code/analysis/anova_decomp.py`; the "explaining variation" item of MATHEMATICS §9 / PLAN 2.8,
+    planned but never done).** Classical factorial ANOVA on a complete block (method M × problem P × samples per
+    dimension N × noise S; seeds as replication; Möbius decomposition), a cross-validated predictability test, and
+    fANOVA (Hutter et al. 2014) of a boosted performance model.
+    - *E3 (39 methods × 79 problems × N ∈ {5, 10, 20, 50, 100} × S ∈ {none, 1 %, 10 % additive}; log NRMSE):*
+      - problem 24 %, M×P 18 %, seed 14 %, M 11 %, N 9 %, M×P×N 7 %, M×P×S 5 %, M×N 4 %;
+      - all method interactions together 37 %, 3.4× the method main effect: **no universal winner**, quantified.
+      - The noise-type block (21 problems × 11 noise settings) agrees: M×P 15 % > M 14 %; noise type adds little
+        (S and its interactions ≤ 2 % each).
+      - **Predictable:** a boosted model of (method, category, d, N, S) predicts 61 % of the method-dependent
+        variance for unseen problems and 40 % for unseen problem categories, against 22 % for a single best method.
+      - fANOVA: category 25 %, method 17 %, N 11 %, method × category 11 %, method × N 8 %.
+    - *E9 (13 surrogates × 38 problems × 2 × 2; log regret at 500d, best fixed optimizer per surrogate):*
+      - problem 49 %, instance 34 %, M×P 10 %, M 3 %: no universal winner, and the surrogate matters less than the
+        problem.
+      - **Not predictable from category and d alone:** CV R² 13 % (unseen problem) and 4 % (unseen category), below
+        the 20 % of a single best surrogate.
+      - The optimization selector needs the landscape (ELA) features of E10, which are not yet computed. This is a
+        design requirement for E10, recorded here.
+  - **Learners (`surr/learners/anova.py`, `surr/selfdesign.CutHDMR`):**
+    - `gp_add1`, `gp_add2`, `gp_anova`: additive / ANOVA-kernel GPs, order kernels by Newton–Girard, ML-II in torch;
+    - `rs_hdmr`: first- and second-order Legendre components, ridge by CV;
+    - `cut_hdmr`: self-designing second-order cut-HDMR with nested Chebyshev cuts, the budget split so the
+      second-order grid never coarsens the first-order cuts.
+    - Smoke tests: gp_add1 on additive_d5 at n = 200 gives NRMSE 9e-5 against 0.13 for the GP; gp_anova equals or
+      beats the GP on smooth and ridge probes; cut_hdmr is exact (1e-15) on functions of at most second order and on
+      additive_d10 from 200 evaluations.
+  - **Runs.**
+    - `E16_anova` (45 160 tasks): the four learners on E3's cells, seeds 0–4, paired with every E3 method
+      (`e16_analysis.py`).
+    - `E14x_cut_hdmr` (504): on E14's cells, paired with Smolyak and TT (`e14_analysis.py`).
+    - Also added before those experiments run: gp_add2, gp_anova and rs_hdmr to E7; gp_add1 and gp_anova to E4
+      mechanisms (rotation destroys additive structure; uninformative inputs test their ARD).
+    - Queue: … → E7_data → E16 → E14x → E9xf.

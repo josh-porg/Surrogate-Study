@@ -506,3 +506,13 @@ the tabular-ML vs engineering disagreement. That is the paper.
 | Source | Used for | Status |
 |---|---|---|
 | Fischer, Feurer, Bischl 2023, "OpenML-CTR23 – A curated tabular regression benchmarking suite", AutoML Conf. workshop; OpenML study 353 | E7 data arm: the 9 numeric suite datasets with 10³–10⁵ rows and ≤ 20 inputs (airfoil self-noise, concrete strength, physicochemical protein, naval propulsion, red and white wine, California housing, Miami housing, space_ga); per-dataset licences and citations in `data/public/ctr23/manifest.json` | ✔ fetched via the OpenML API, MD5-checked |
+
+### ANOVA analysis and ANOVA-structured learners (2026-12-07, STUDY D-25)
+
+| Source | Used for | Status |
+|---|---|---|
+| Hutter, Hoos, Leyton-Brown 2014, ICML, fANOVA | `anova_decomp.py` §3: functional ANOVA of a fitted performance model | ○ from memory |
+| Duvenaud, Nickisch, Rasmussen 2011, NeurIPS, additive GPs | `gp_add1`, `gp_add2`, `gp_anova` (Newton–Girard order kernels) | ○ from memory |
+| Durrande, Ginsbourger, Roustant, Carraro 2013, J. Multivar. Anal. 115, ANOVA kernels | `gp_anova` | ○ from memory |
+| Li, Rosenthal, Rabitz 2001, J. Phys. Chem. A 105, HDMR (RS-HDMR) | `rs_hdmr` | ○ from memory |
+| Rabitz & Aliş 1999, J. Math. Chem. 25, foundations of HDMR (cut-HDMR) | `selfdesign.CutHDMR` | ○ from memory |

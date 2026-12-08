@@ -49,7 +49,10 @@ TRACKS = {
     "e4m": ["E4_mechanisms", "--shards", "5", "--max-waves", "10", "--start-after", "E8n:"],
     "e7large": ["E7_large", "--shards", "5", "--max-waves", "15", "--start-after", "E4_mechanisms:"],
     "e7data": ["E7_data", "--shards", "5", "--max-waves", "15", "--start-after", "E7_large:"],
-    "e9xf": ["E9xf_optim", "--shards", "5", "--max-waves", "70", "--start-after", "E7_data:"],
+    # ANOVA learners (D-25, 2026-12-07): paired with E3 and E14, ahead of E9xf
+    "e16": ["E16_anova", "--shards", "5", "--max-waves", "10", "--start-after", "E7_data:"],
+    "e14x": ["E14x_cut_hdmr", "--shards", "5", "--max-waves", "3", "--start-after", "E16_anova:"],
+    "e9xf": ["E9xf_optim", "--shards", "5", "--max-waves", "70", "--start-after", "E14x_cut_hdmr:"],
     # gputest (2026-10-12): done — API GPU pushes run on CPU, no extra capacity
 }
 
