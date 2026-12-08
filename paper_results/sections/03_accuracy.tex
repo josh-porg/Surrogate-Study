@@ -58,6 +58,36 @@ categories held out, 40\,\%. A single best method captures 22\,\%. The functiona
 \cite{hutter2014efficient} ranks the factors: problem category 25\,\%, method 17\,\%, sample size 11\,\%,
 method $\times$ category 11\,\%, method $\times$ sample size 8\,\%.
 
+A linear mixed-effects model gives the same picture on the full, unbalanced design, and its variance components refer
+to the population of problems rather than to the 79 in the block. With random intercepts for the problem and for the
+method within the problem, fitted by REML to the cell means of log error (41 methods, 82 problems), the method--problem
+component has a standard deviation of 0.77 log units against 0.67 for the spread of method main effects
+(Table~\ref{tab:lmm}). Method-specific slopes in log sample size, log dimension and noise level remove 11\,\% of that
+component, and category means of the remaining method--problem effects explain a further 5\,\% for held-out problems.
+The predictable part found by the boosted model therefore lies mostly in nonlinear interactions, not in linear trends.
+The main effects reproduce the selection ranking: the SMT kriging implementation has 0.76 times the geometric-mean error of
+the reference GP, the tree ensembles 3.2--3.7 times and inverse-distance weighting 8.2 times (standard error 0.13 log
+units throughout).
+
+\begin{table}[ht]
+\centering\small
+\caption{Method effects vary across problems by as much as method main effects vary, and more so for optimization.
+Linear mixed-model variance components (REML) of log NRMSE (E3) and log regret (E9).}
+\label{tab:lmm}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & E3 accuracy & E9 optimization \\
+\midrule
+Problem, share of variance & 0.37 & 0.51 \\
+Method $\times$ problem, share & 0.23 & 0.10 \\
+Residual, share & 0.40 & 0.39 \\
+$\sigma^2_{MP}$ / variance of method main effects & 1.3 & 3.2 \\
+Share of $\sigma^2_{MP}$ explained by method slopes in $\log N$, $\log d$, noise & 0.11 & 0.00 \\
+Further share predicted by category, unseen problems & 0.05 & $<0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table}[ht]
 \centering\small
 \caption{The method--problem interaction exceeds the method main effect. Variance decomposition of log NRMSE (E3

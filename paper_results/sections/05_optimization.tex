@@ -11,7 +11,12 @@ returns a better design than the best training sample in 69\,\% of tasks, and 37
 best on the 38 problems. The variance decomposition makes the point quantitatively: the problem explains 49\,\% of the
 variance of log regret and the instance 34\,\%, the surrogate--problem interaction 10\,\% and the surrogate main effect
 only 3\,\%; and, unlike accuracy, the surrogate-dependent part is not predictable from problem category and dimension
-(13\,\% for unseen problems, below the 20\,\% a single best surrogate captures). Selecting a surrogate for optimization
+(13\,\% for unseen problems, below the 20\,\% a single best surrogate captures). The mixed model agrees
+(Table~\ref{tab:lmm}): the method--problem variance is 3.2 times the variance of the surrogate main effects, slopes in
+sample size, dimension and noise explain none of it, and category means predict worse than zero for unseen problems.
+On average, kernel ridge, MARS, the boosted trees and inverse-distance weighting are worse than the reference GP by more
+than two standard errors (4--41 times the geometric-mean regret); the other surrogates, from SMT kriging (0.46) to the
+active-subspace GP (2.7), are within two standard errors of it. Selecting a surrogate for optimization
 needs landscape features (Section~\ref{sec:guide}).
 
 \paragraph{Optimizers and gradients.} On a fitted surrogate the optimizer matters little (the top ten are within 0.03 in

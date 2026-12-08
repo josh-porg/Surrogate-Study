@@ -912,3 +912,22 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - a preliminary selection guide, threats to validity and the status of the remaining runs.
   - Both share `paper/refs.bib` (9 entries added; those marked ○ in SOURCES are still to verify). Both build with no
     undefined references.
+- **D-27 · 2026-12-08 · Linear mixed-effects model** (author's question; statsmodels 0.15.0, patsy 1.0.3 installed).
+  - `code/analysis/lmm.py`, reports `results/LMM_{E3,E9}_report.md`: cell means of log error / log regret;
+    random intercepts for problem and for method within problem (REML).
+    - M0 = method + log N + log d + C(S).
+    - M1 adds method × (log N, log d) and method-specific noise slopes.
+    - The common noise effect is carried by C(S): the noise level is a function of S, and in E9 (two settings) the two
+      are collinear. Noise slopes are therefore relative to gp.
+  - **E3** (41 methods, 82 problems):
+    - shares P 0.37, M×P 0.23, residual 0.40;
+    - σ_MP 0.77 against 0.67 for the main-effect spread (1.3× in variance);
+    - slopes explain 11% of σ²_MP, and category (LOPO on BLUPs) a further 5%;
+    - main effects relative to gp: smt_krg 0.76, smt_kpls 0.84, trees 3.2–3.7, idw 8.2, gmdh 26 (SE 0.13).
+  - **E9** (16 methods, 38 problems):
+    - shares P 0.51, M×P 0.10, residual 0.39;
+    - σ²_MP is 3.2× the main-effect variance;
+    - slopes explain 0%; category LOPO R² −0.19;
+    - main effects relative to gp: smt_krg 0.46, ens 0.79, krr 4.0, mars 10, lgbm 11, catboost 18, idw 41 (SE 0.57).
+  - Reading: this agrees with the ANOVA. The boosted-model predictability (61%) lies in nonlinear interactions, not in
+    linear trends. Added to the study paper (§3, table `tab:lmm`; §5).

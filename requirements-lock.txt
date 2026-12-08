@@ -97,3 +97,5 @@ wrapt==2.5.0
 xarray==2026.9.0
 xgboost==3.4.1
 zipp==4.1.1
+patsy==1.0.3
+statsmodels==0.15.0
