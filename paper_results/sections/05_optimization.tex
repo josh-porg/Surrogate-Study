@@ -13,7 +13,9 @@ variance of log regret and the instance 34\,\%, the surrogate--problem interacti
 only 3\,\%; and, unlike accuracy, the surrogate-dependent part is not predictable from problem category and dimension
 (13\,\% for unseen problems, below the 20\,\% a single best surrogate captures). The mixed model agrees
 (Table~\ref{tab:lmm}): the method--problem variance is 3.2 times the variance of the surrogate main effects, slopes in
-sample size, dimension and noise explain none of it, and category means predict worse than zero for unseen problems.
+sample size, dimension and noise explain none of it, linear or B-spline, and category means predict worse than zero for
+unseen problems. On held-out problems neither spline trends nor gradient-boosted trees, with or without random effects,
+predict the surrogate-dependent part of log regret better than the single best surrogate does.
 On average, kernel ridge, MARS, the boosted trees and inverse-distance weighting are worse than the reference GP by more
 than two standard errors (4--41 times the geometric-mean regret); the other surrogates, from SMT kriging (0.46) to the
 active-subspace GP (2.7), are within two standard errors of it. Selecting a surrogate for optimization

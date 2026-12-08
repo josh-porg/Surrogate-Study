@@ -63,8 +63,17 @@ to the population of problems rather than to the 79 in the block. With random in
 method within the problem, fitted by REML to the cell means of log error (41 methods, 82 problems), the method--problem
 component has a standard deviation of 0.77 log units against 0.67 for the spread of method main effects
 (Table~\ref{tab:lmm}). Method-specific slopes in log sample size, log dimension and noise level remove 11\,\% of that
-component, and category means of the remaining method--problem effects explain a further 5\,\% for held-out problems.
-The predictable part found by the boosted model therefore lies mostly in nonlinear interactions, not in linear trends.
+component; B-spline trends remove 17\,\%, and category means of the remaining method--problem effects explain a further
+12\,\% for held-out problems.
+
+Table~\ref{tab:ladder} locates the predictable part by adding model structure one step at a time, every model scored on
+the same held-out problems. A single best method explains 22\,\% of the method-dependent part; method-specific linear
+trends in sample size, dimension and noise raise this to 34\,\%, curvature to 38\,\%, and per-method category effects to
+47\,\%. Trees on the same inputs without category match the last step (48\,\%), and with category reach 62\,\%: about a
+quarter of the predictable part is interaction between the problem class and the design factors, which additive
+trend models cannot represent. For unseen categories the category input cannot help, and trees on method, sample size,
+dimension and noise remain best (45\,\%). Adding random effects for problem and method--problem to the trees (GPBoost)
+does not improve prediction for new problems.
 The main effects reproduce the selection ranking: the SMT kriging implementation has 0.76 times the geometric-mean error of
 the reference GP, the tree ensembles 3.2--3.7 times and inverse-distance weighting 8.2 times (standard error 0.13 log
 units throughout).
@@ -84,6 +93,28 @@ Residual, share & 0.40 & 0.39 \\
 $\sigma^2_{MP}$ / variance of method main effects & 1.3 & 3.2 \\
 Share of $\sigma^2_{MP}$ explained by method slopes in $\log N$, $\log d$, noise & 0.11 & 0.00 \\
 Further share predicted by category, unseen problems & 0.05 & $<0$ \\
+Share of $\sigma^2_{MP}$ explained by B-spline method trends & 0.17 & 0.00 \\
+Further share predicted by category, unseen problems & 0.12 & $<0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Trends in sample size, dimension and noise carry most of the predictable method dependence; interactions with
+the problem class carry the rest. Cross-validated $R^2$ of the method-dependent part of log NRMSE (E3), identical folds.}
+\label{tab:ladder}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model & Unseen problems & Unseen categories \\
+\midrule
+Single best method & 0.22 & 0.22 \\
++ linear method trends ($\log N$, $\log d$, noise) & 0.34 & 0.34 \\
++ B-spline method trends & 0.38 & 0.37 \\
++ method $\times$ category & 0.47 & 0.34 \\
+Gradient-boosted trees, no category & 0.48 & 0.45 \\
+Gradient-boosted trees, with category & 0.62 & 0.43 \\
+Trees with random effects (GPBoost), with category & 0.55 & 0.42 \\
 \bottomrule
 \end{tabular}
 \end{table}

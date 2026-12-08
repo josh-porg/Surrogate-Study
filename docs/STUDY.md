@@ -931,3 +931,36 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - main effects relative to gp: smt_krg 0.46, ens 0.79, krr 4.0, mars 10, lgbm 11, catboost 18, idw 41 (SE 0.57).
   - Reading: this agrees with the ANOVA. The boosted-model predictability (61%) lies in nonlinear interactions, not in
     linear trends. Added to the study paper (§3, table `tab:lmm`; §5).
+- **D-28 · 2026-12-08 · Nonlinear mixed models and the predictability ladder** (author's request; gpboost 1.8.0
+  installed).
+  - **Script and reports:** `code/analysis/nlmm.py` writes `results/LMMS_{E3,E9}_report.md` (spline mixed model) and
+    `results/LADDER_{E3,E9}_report.md`.
+  - **Spline mixed model M2:**
+    - specification: method × (B-spline log N df 4, log d df 3, C(S)), same random effects as D-27; a factor with
+      three or fewer values stays linear;
+    - E3: removes 17% of σ²_MP (linear M1: 11%), and category on the BLUPs adds 12% (M1: 5%);
+    - E9: 0%.
+  - **Predictability ladder:**
+    - target: R = y − cell mean over methods, scored on identical GroupKFold folds, with predictions centred within
+      cells;
+    - linear rungs are ridge-fitted with penalty 1, because the category dummies are collinear with the
+      dimension terms (d is constant per problem).
+  - **E3, unseen problems:**
+    - best single method 0.22;
+    - + linear trends 0.34;
+    - + splines 0.38;
+    - + method × category 0.47;
+    - LightGBM 0.48 without category, 0.62 with it (reproduces the anova_decomp 0.61);
+    - GPBoost 0.47 without category, 0.55 with it.
+  - **E3, unseen categories:** LightGBM without category is best at 0.45.
+  - **E9:** nothing beats the best single method (0.08 for unseen problems).
+  - **GPBoost random-effect variances, in sample:**
+    - E3: σ²_MP falls by 16% without category and 36% with it, but the with-category residual 0.15 shows that
+      the trees fit cell noise, so the CV numbers are the ones to use;
+    - E9: σ²_MP grows.
+  - **Reading:**
+    - most of the predictable method dependence is per-method trends in N, d and noise, plus per-method category
+      effects;
+    - about a quarter (0.15 of 0.62) is category × design-factor interaction;
+    - this corrects the D-27 reading ("mostly nonlinear interactions").
+  - **Study paper:** §3 paragraph and `tab:ladder` added, `tab:lmm` extended, and §5 updated.
