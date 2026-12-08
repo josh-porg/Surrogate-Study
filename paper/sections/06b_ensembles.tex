@@ -70,7 +70,7 @@ A surrogate that is a sum of simple local pieces is both smooth and naturally st
 method blends local approximations with weights that sum to one \cite{babuska1997partition}; SNOBFIT fits local
 quadratic models around the current best points and branches the domain to keep a global search
 \cite{huyer2008snobfit}. Drawing one local piece by its weight gives a stochastic gradient whose expectation is the
-weighted local gradient. We found no study that uses such a decomposition to run stochastic first-order methods on a
+weighted local gradient. No study was found that uses such a decomposition to run stochastic first-order methods on a
 fitted surrogate.
 
 \subsection{Using the model's structure: exact global optimization of trained models}
@@ -87,7 +87,7 @@ acquisition functions \cite{schweidtmann2021deterministic}; OMLT automates such 
 gradient-boosted trees inside larger optimization models \cite{ceccon2022omlt}. These methods certify the surrogate's
 global optimum, which local and stochastic searches cannot. Whether a \emph{certified} optimum of the surrogate is a
 better design than a heuristic one depends on the surrogate's error near that optimum---the subject of the next
-facet---and has not, to our knowledge, been measured against the true function across model classes.
+facet---and has not, to the author's knowledge, been measured against the true function across model classes.
 
 \subsection{Exploiting the model's errors: the optimizer's curse and validity domains}
 

@@ -31,7 +31,7 @@ found NARGP more accurate, the deep GP having many more hyperparameters to fit \
 pre-trained on low-fidelity data and fine-tuned on high-fidelity data (transfer learning) is the common neural-network
 practice. Space mapping aligns inputs instead
 of outputs \cite{bandler1994space,koziel2008space}. For tree ensembles and generic learners, the simplest fusion---adding
-the low-fidelity prediction as an input feature---is natural but, to our knowledge, rarely benchmarked against
+the low-fidelity prediction as an input feature---is natural but, to the author's knowledge, rarely benchmarked against
 co-kriging.
 
 \paragraph{When it helps.} Toal's guidance for multi-fidelity kriging is that fidelities must be strongly correlated
@@ -47,4 +47,4 @@ adjoint-guided sampling make coupled aero-thermal-trajectory optimization tracta
 
 What is missing is a comparison of multi-fidelity methods \emph{across learner families}, under matched cost, as a
 function of fidelity correlation, relationship type, cost ratio and budget split---and on a real problem where the
-low-fidelity model is available everywhere, as the closed-form sizing rule is in our finite-element data.
+low-fidelity model is available everywhere, as the closed-form sizing rule is in the duct finite-element data.

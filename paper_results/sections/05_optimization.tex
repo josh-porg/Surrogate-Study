@@ -35,14 +35,13 @@ against direct optimization only when evaluations are expensive enough to make $
 
 \subsection{Upscaling for optimization (E8)}
 Upscaling builds a smooth, cheap representation from a fitted learner's predictions. For tree ensembles, whose gradient
-is zero almost everywhere, it helps a great deal: on the same task and optimizer, regret falls to 0.05--0.07 times with a
+is zero almost everywhere, it helps: on the same task and optimizer, regret falls to 0.05--0.07 times with a
 partition of unity of local quadratics, 0.18--0.26 times with a smoothing spline (two dimensions), 0.34--0.36 times with a
 cubic tensor spline and 0.45--0.81 times with sparse or tensor-train grids (all $p<0.03$), while the gradient error drops
 from 1.3--6.1 to 0.6--0.9. Success rises from 0.23--0.30 to 0.38--0.47, still short of an un-upscaled GP (0.54) or network
 ensemble (0.55): smoothing rescues a tree one is committed to, but choosing a smooth learner is better. Smooth learners
-gain nothing (ratios 0.96--1.23). Two ``upscalers'' that refit the raw data instead of the learner score identically for
-every learner; the better of them, an ensemble of cubic RBFs on random halves of the data, beats every smoothed tree,
-which says \emph{replace} the tree rather than smooth it.
+gain nothing (ratios 0.96--1.23). Refitting the training data with an ensemble of cubic RBFs on random halves beats
+every smoothed tree (success 0.47--0.48): replacing a tree model is better than smoothing it.
 
 For the GP the case for upscaling is computational. A representation built from $M$ model calls repays its construction
 after about $M$ optimizer evaluations (review, Section~8b), so a tensor spline paid immediately in two dimensions
@@ -55,7 +54,7 @@ On smooth surrogates the plain interface---the predictive mean, optimized by L-B
 (success 0.44--0.49). Pessimistic, distance-guarded, Langevin, smoothed-gradient and consensus-based searches are worse
 there, with 1.2--26 times the regret. Certified global optimization of the trained model does not help: branch-and-bound
 certifies the GP's global optimum in 77\,\% of tasks, and that design has 1.07 times the true regret of a multistart local
-optimum, while it over-promises its value in 74\,\% of picks---the optimizer's curse in its purest form. Tree ensembles
+optimum, and it over-promises its value in 74\,\% of picks (the optimizer's curse). Tree ensembles
 are the exception: their exact mixed-integer optimum halves the regret of a gradient method (0.56; 0.51 when certified), as
 do CMA-ES and smoothed Adam, but trees still succeed in only 13--19\,\% of tasks. The exact optimum of a ReLU network is
 worse (2.08 times the regret), because the ReLU network is a weaker model than the smooth network ensemble.

@@ -27,7 +27,7 @@ representations on structured grids, at a cost exponential in dimension; Smolyak
 \cite{smolyak1963quadrature,bungartz2004sparse} breaks that cost for functions of mixed smoothness. Chebyshev
 technology \cite{trefethen2013approximation} and rational approximation, revived by the AAA algorithm
 \cite{nakatsukasa2018aaa}, offer spectral accuracy for analytic functions and natural representation of pole-like
-features such as the $1/R$ collapse knee of our application.
+features such as the $1/R$ collapse knee of the duct application.
 
 \paragraph{Statistics $\rightarrow$ regression, splines and additive models.}
 Response-surface methodology \cite{box1951experimental} fits low-order polynomials; sparse regression
@@ -63,7 +63,7 @@ ensembles \cite{lakshminarayanan2017simple}, Bayesian networks \cite{mackay1992p
 derivative-aware Sobolev training \cite{czarnecki2017sobolev}, Kolmogorov--Arnold networks with spline edges
 \cite{liu2024kan} and, most recently, tabular foundation models that perform Bayesian inference in context
 \cite{hollmann2025tabpfn}. Physics-informed networks and neural operators \cite{raissi2019physics,lu2021deeponet,li2021fourier}
-target field outputs and are outside our scalar-response scope. The polynomial neural networks of Ivakhnenko's group
+target field outputs and are outside the scalar-response scope of this review. The polynomial neural networks of Ivakhnenko's group
 method of data handling \cite{ivakhnenko1971polynomial}---self-organising, validation-selected polynomial networks from
 the late 1960s---are a largely abandoned branch of the same tree.
 
@@ -99,7 +99,7 @@ additive manufacturing each report their own mix
 
 The common lesson of every large benchmark is that there is no universal winner but there are predictable ones
 \cite{jin2001comparative,williams2021novel,fuhg2021state,moustapha2022active,luthen2021sparse,neufang2024surrogate}.
-Two further lessons shape our design. Within-family configuration can matter as much as the choice of family---solver
+Two further lessons shape the study design. Within-family configuration can matter as much as the choice of family---solver
 and sampler choices changed sparse-PCE errors by orders of magnitude \cite{luthen2021sparse}---so each family must be
 given its best configuration under an equal tuning budget. And ensembles of surrogates weighted by cross-validation
 error \cite{goel2007ensemble,viana2009multiple,wolpert1992stacked} hedge against picking the wrong family when the

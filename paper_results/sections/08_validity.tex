@@ -1,20 +1,19 @@
-\section{Threats to validity}
+\section{Limitations}
 \label{sec:validity}
 
-\paragraph{Implementation dependence.} Our AR(1) co-kriging and SMT's implement the same model and differ by an order of
-magnitude in error (Section~\ref{sec:sampling}). Rankings of named methods are rankings of implementations at their
-default settings; we report the implementation for every method and test the sensitivity of the two largest families
-to their configuration budgets (E3s).
-
-\paragraph{Design limits.} Exact GPs and RBF interpolants are capped at $n\le1000$ (SMT kriging at $n\le500$), so
-large-sample conclusions rest on E7 and E8n. Ten instances per optimization cell limit per-problem power; inference uses
-the problem as the unit. The problem features used to test predictability are coarse (category and dimension);
-landscape features may raise the predictable share, especially for optimization.
+\begin{itemize}
+\item Rankings of named methods are rankings of implementations at their default settings: two implementations of AR(1)
+  co-kriging differ by an order of magnitude in error (Section~\ref{sec:sampling}). The two largest families were tested
+  for sensitivity to their configuration budgets (E3s); the others were not.
+\item Exact GPs and RBF interpolants are capped at $n\le1000$ and SMT kriging at $n\le500$; large-sample conclusions rest
+  on E7 and E8n.
+\item Ten instances per optimization cell limit per-problem power; inference uses the problem as the unit.
+\item Predictability was tested with coarse problem features (category and dimension). Landscape features may raise the
+  predictable share, especially for optimization; this is a hypothesis, not tested here.
+\end{itemize}
 
 \section{Status of this draft}
 \label{sec:status}
-Complete: E1--E3, E3s, E5, E6, E8, E9, E9b, E12--E15, and the R-AIR arm of E4. Running: E9x (133 problems, reduced
-design, 63\,\%) and E11 on the finite-element data (learner arm 80\,\%; multi-fidelity and active-learning arms queued).
-Queued: the AR(1) ablation, E8n (cost at large $n$, grid compression), E4 mechanism probes, E7 (synthetic and CTR23
-arms), E16 (ANOVA-structured learners), E14x (cut-HDMR), and the full E9x design. The learned selector (E10) follows.
-Interim numbers in this draft are marked and will change.
+Complete: E1--E3, E3s, E5, E6, E8, E9, E9b, E12--E15 and the R-AIR arm of E4. Running: E9x (63\,\%) and E11 (learner
+arm 80\,\%). Queued: the AR(1) ablation, E8n, E4 mechanism probes, E7, E16, E14x and the full E9x design, then the learned
+selector (E10). Interim numbers will change.

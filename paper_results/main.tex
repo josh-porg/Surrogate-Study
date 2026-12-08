@@ -16,22 +16,18 @@ Analyses, Scored by True Regret at Matched Cost\\[4pt]\large Working draft --- s
 \maketitle
 
 \begin{abstract}
-\textit{Interim draft; several experiments are still running (Section~\ref{sec:status}).} We score complete surrogate
-pipelines---learner, sampling scout, multi-fidelity method, upscaling to an optimizer-ready representation, optimizer and
-the interface between them---on 171 analytic problems, 27 bi-fidelity pairs, public tabular data and two real
-engineering datasets, by test error against the clean truth and by true-function regret at matched simulation cost.
-Over two million fits, no method is universally best: in a factorial variance decomposition of log test error the
-method--problem interaction (18\,\% of the variance) exceeds the method main effect (11\,\%), and all method interactions
-together are 3.4 times the main effect. The method-dependent part is nonetheless predictable: from the problem category,
-dimension, sample size and noise alone, a boosted model predicts 61\,\% of it for unseen problems, against 22\,\% captured
-by the single best method. Optimization outcomes are dominated by the problem rather than the surrogate and are
-\emph{not} predictable from those coarse features, which motivates landscape features for selection. Along the way we
-find that accuracy only moderately predicts optimization quality (median rank correlation 0.46--0.56); that adaptive
-sampling with a stationary Gaussian process is no better than a space-filling design, as its theory implies; that
-multi-fidelity co-kriging pays only for strongly correlated fidelities, so a pilot-correlation rule is a safe default;
-that implementation choices inside one named method (AR(1) co-kriging) move its error by more than an order of
-magnitude; that smoothing a tree ensemble makes it optimizable but not competitive with smooth learners; and that the
-exact global optimum of a trained surrogate is no better a design than a good local one.
+\textit{Interim draft (Section~\ref{sec:status}).} Complete surrogate pipelines---learner, sampling scout,
+multi-fidelity method, optimizer-ready representation and optimizer---are scored on 171 analytic problems, 27
+bi-fidelity pairs and two real engineering datasets by test error against the clean truth and by true regret at matched
+simulation cost. Over two million fits, no method is universally best: in a variance decomposition of log test error the
+method--problem interaction (18\,\%) exceeds the method main effect (11\,\%). The method-dependent part is predictable:
+problem category, dimension, sample size and noise predict 61\,\% of it for unseen problems, against 22\,\% for the single
+best method. Optimization regret is dominated by the problem (49\,\%) rather than the surrogate (3\,\%) and is not
+predictable from those features. Accuracy predicts optimization quality only moderately (median rank correlation
+0.46--0.56). A Gaussian-process variance scout ties with a Sobol' design. Co-kriging pays only for strongly correlated
+fidelities, so a pilot-correlation rule is a safe default, and two implementations of the same co-kriging model differ by
+an order of magnitude in error. Smoothing a tree ensemble makes it optimizable but not competitive with smooth learners,
+and the certified global optimum of a trained surrogate is no better a design than a local one.
 \end{abstract}
 
 \input{sections/01_intro}

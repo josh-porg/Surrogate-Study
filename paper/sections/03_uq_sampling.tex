@@ -42,13 +42,13 @@ behave as the fixed-hyperparameter argument above predicts: integrated-variance 
 (ALM) designs, which push points to the boundary \cite{seo2000gaussian,gramacy2009adaptive}, and with a stationary GP any
 variance-driven design remains space-filling---adaptivity in the data needs a non-stationary model such as a deep GP
 \cite{sauer2023active}. The open toolkits reflect this: BoTorch and Emukit ship integrated posterior variance as their
-active-learning default. A practical detail decides results more often than it is reported: when points are added in
+active-learning default. A practical detail matters: when points are added in
 batches, each batch member must see the earlier ones, for example by refitting on fantasised responses (the kriging
 believer \cite{ginsbourger2010kriging}); scoring a whole batch with one unrefitted model places its points around a
 single peak. Moustapha et al.\ make the
 same point for reliability, where 39 combinations of surrogate, reliability estimator, learning function and stopping
 rule were run on 20 problems: no strategy dominated, but feature-dependent recommendations emerged
-\cite{moustapha2022active}. Their modular decomposition is the template for our stage-swap ablation.
+\cite{moustapha2022active}. Their modular decomposition is the template for the companion study's stage-swap ablation.
 
 \subsection{Sampling for a goal}
 When the goal is an optimum rather than a global fit, acquisition functions trade exploration for exploitation:
@@ -61,4 +61,4 @@ schemes for high dimension \cite{eriksson2019scalable}, random-forest and densit
 infeasible and floor-bound regions of the duct-sizing problem of \cite[Sec.~14.3]{poznanski2026towards}, contour-targeting criteria apply
 \cite{bichon2008efficient,echard2011akmcs}. A pipeline that samples for global accuracy and then optimizes---the pipeline of \cite[Sec.~14.3]{poznanski2026towards}---
 therefore spends part of its budget where the optimizer will never go; whether that matters is an empirical
-question we test.
+question the companion study tests.

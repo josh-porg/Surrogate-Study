@@ -9,7 +9,8 @@ Within a batch, model-based scouts are refitted on fantasised responses (the kri
 
 \begin{table}[ht]
 \centering\small
-\caption{Adaptive sampling against a Sobol' design of the same size: geometric-mean test-error ratio over six
+\caption{Only two scouts beat a Sobol' design significantly, both by under 10\,\%. Adaptive sampling against a Sobol'
+design of the same size: geometric-mean test-error ratio over six
 deliverables and three sizes (< 1: better than Sobol'). Model-based scouts with the kriging-believer batch; seeds 0--4.}
 \label{tab:sampling}
 \begin{tabular}{@{}lrl@{}}
@@ -47,7 +48,8 @@ Table~\ref{tab:mf} summarises.
 
 \begin{table}[ht]
 \centering\small
-\caption{Multi-fidelity methods against high-fidelity-only GPs: geometric-mean test-error ratio over 1\,620 cells
+\caption{At matched cost only SMT's multi-fidelity kriging gains substantially; most methods lose. Multi-fidelity
+methods against high-fidelity-only GPs: geometric-mean test-error ratio over 1\,620 cells
 (< 1: better). ``Free LF'': same high-fidelity points, low-fidelity data at no cost; ``matched'': budget-matched.}
 \label{tab:mf}
 \begin{tabular}{@{}lrrr@{}}
@@ -56,7 +58,7 @@ Method & Free LF & Matched & Wins (matched) \\
 \midrule
 SMT multi-fidelity kriging \cite{bouhlel2019smt} & 0.07 & 0.18 & 67\,\% \\
 CV selection among five methods & 0.31 & 0.82 & 57\,\% \\
-AR(1) co-kriging, our implementation \cite{legratiet2014recursive} & 0.34 & 0.91 & 52\,\% \\
+AR(1) co-kriging, study implementation \cite{legratiet2014recursive} & 0.34 & 0.91 & 52\,\% \\
 AR(1) with $\rho(x)$ linear & 0.36 & 0.95 & 52\,\% \\
 NARGP \cite{perdikaris2017nonlinear} & 0.37 & 0.99 & 53\,\% \\
 Additive bridge & 0.51 & 1.36 & 50\,\% \\
@@ -75,13 +77,12 @@ cost for the best of them) and on the mf2 collection; on weakly correlated pairs
 (0.27), the others being even; and on nonlinear pairs every method loses (1.08 for SMT, 2.3 or worse for the rest). Higher low/high correlation predicts a larger gain, but only moderately (Spearman $-0.2$ to
 $-0.56$ across methods), consistent with the criticism of correlation alone as a guide \cite{vanrijn2021finding}.
 
-\paragraph{The SMT result is a genuine multi-fidelity effect, and implementation matters.} SMT's kriging on high-fidelity
-points alone is 0.65 times our GP at matched cost; its multi-fidelity kriging is 0.28 times its own high-fidelity-only
-kriging (69\,\% of cells, $p=7\cdot10^{-4}$), and $0.65\times0.28\approx0.18$. Our AR(1) co-kriging implements the same
-model and gains only 0.91. On a smoke cell, switching our implementation to a squared-exponential kernel, a constant
-trend, five restarts and a fixed nugget reproduces SMT's error ($1.9\cdot10^{-4}$ against $1.8\cdot10^{-4}$, from
-$5.1\cdot10^{-3}$); the full ablation over all cells is queued. Rankings of named multi-fidelity methods are therefore
-rankings of implementations, a caveat that applies to most comparative studies.
+\paragraph{The SMT result is a multi-fidelity effect, and implementation matters.} SMT's kriging on high-fidelity points
+alone is 0.65 times the study's GP at matched cost; its multi-fidelity kriging is 0.28 times its own high-fidelity-only
+kriging (69\,\% of cells, $p=7\cdot10^{-4}$), and $0.65\times0.28\approx0.18$. The study's AR(1) co-kriging implements the
+same model and gains only 0.91. On one cell, a squared-exponential kernel, a constant trend, five restarts and a fixed
+nugget bring it to SMT's error ($1.9\cdot10^{-4}$ against $1.8\cdot10^{-4}$, from $5.1\cdot10^{-3}$); the ablation over
+all cells is queued. Rankings of named multi-fidelity methods are therefore rankings of implementations.
 
 \paragraph{A safe rule.} Decide before spending the low-fidelity budget: compute the squared correlation between the
 fidelities on the first high-fidelity points (which, in a nested design, come with low-fidelity values) and use
