@@ -31,9 +31,7 @@ fit-once pipeline: trust-region model management 71\,\%, DYCORS 67\,\%, TuRBO 64
 fit-once surrogate and optimizer and 28\,\% for Sobol' or random sampling. DYCORS leads at $10d$ (58\,\%) and its loop costs a
 tenth of EGO's (59\,s against 618\,s per run at $d=10$). But COBYLA run directly on the true function, without exact
 gradients, matches the best loop (72\,\% at $50d$): on these benchmarks a managed loop pays against fitting once, and
-against direct optimization only when evaluations are expensive enough to make $50d$ of them unaffordable. A
-bootstrapped-kriging EGO \cite{kleijnen2012expected} was 31 times worse than plain EGO, but its acquisition search was also
-weaker; the control that separates the two is queued.
+against direct optimization only when evaluations are expensive enough to make $50d$ of them unaffordable.
 
 \subsection{Upscaling for optimization (E8)}
 Upscaling builds a smooth, cheap representation from a fitted learner's predictions. For tree ensembles, whose gradient

@@ -3,10 +3,9 @@
 
 \subsection{Adaptive sampling (E5, E5x)}
 Each scout builds a design sequentially from $2d+2$ Sobol' points, adding $d$ points per round up to $50d$, and every
-deliverable learner is fitted on its design at $10d$, $20d$ and $50d$; the control is the Sobol' sequence itself. Our
-first run scored each batch of $d$ points with one unrefitted scout, so model-based scouts placed their batches around a
-single peak (in two dimensions the closest pair in a batch was 0.009 apart, against 0.22 with a kriging-believer refit
-\cite{ginsbourger2010kriging}). Table~\ref{tab:sampling} reports the corrected runs.
+deliverable learner is fitted on its design at $10d$, $20d$ and $50d$; the control is the Sobol' sequence itself.
+Within a batch, model-based scouts are refitted on fantasised responses (the kriging believer
+\cite{ginsbourger2010kriging}). Table~\ref{tab:sampling} reports the results.
 
 \begin{table}[ht]
 \centering\small
@@ -23,7 +22,7 @@ TEAD (GP) \cite{mo2017taylor} & 0.93 & n.s. \\
 MASA (network committee) \cite{eason2014adaptive} & 0.95 & n.s.; $\sim$30 min design time \\
 MEPE (GP) \cite{liu2017efficient} & 0.96 & n.s. \\
 Sequential maximin & 0.97 & n.s. \\
-GP maximum variance \cite{mackay1992information} & 0.98 & $p=1.0$ (was 1.09 with the unrefitted batch) \\
+GP maximum variance \cite{mackay1992information} & 0.98 & $p=1.0$ \\
 MIPT \cite{crombecq2011efficient} & 0.99 & n.s. \\
 SFCVT (GP) \cite{aute2013cross} & 1.04 & n.s. \\
 Network-ensemble maximum variance & 1.07 & 0.86 for a network deliverable \\
@@ -34,11 +33,10 @@ Tree and boosting committees (four) & 1.45--1.67 & \\
 \end{tabular}
 \end{table}
 
-Three results stand out. A GP maximum-variance scout is no better than a space-filling design---a tie once its batches
-are fixed---as theory predicts: with fixed hyperparameters its posterior variance does not depend on the responses, so
-its design is space-filling by construction \cite{sauer2023active}. Only two scouts beat Sobol' significantly, and by
-under 10\,\%. Tree and boosting committees lose by 45--67\,\% with or without the batch fix: their spread is piecewise
-constant and clusters the design, an intrinsic defect rather than a batching one. Matching the deliverable to the scout
+Three results stand out. A GP maximum-variance scout ties with a space-filling design, as theory predicts: with fixed
+hyperparameters its posterior variance does not depend on the responses, so its design is space-filling by construction
+\cite{sauer2023active}. Only two scouts beat Sobol' significantly, and by under 10\,\%. Tree and boosting committees lose
+by 45--67\,\%: their spread is piecewise constant and clusters the design. Matching the deliverable to the scout
 matters for non-GP scouts (a network-ensemble scout gives 0.86 for a network deliverable and 1.12 for the others), which
 answers the thesis's untested pairing of scouts with a GP deliverable only.
 
