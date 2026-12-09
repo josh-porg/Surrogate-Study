@@ -1,4 +1,4 @@
-# E9b — surrogate-managed optimization loops (4679 runs, 38 problems; 50 errors and 131 unconfirmed-f* runs dropped)
+# E9b — surrogate-managed optimization loops (4971 runs, 38 problems; 50 errors and 139 unconfirmed-f* runs dropped)
 
 Regret normalised by std(f); success = regret < 0.01. Budgets in true evaluations ÷ d.
 
@@ -94,6 +94,12 @@ Regret normalised by std(f); success = regret < 0.01. Budgets in true evaluation
 | ego_bootstrap vs ego @10d | 292 | 8.7 | 0.339 | 0.00275 |
 | ego_bootstrap vs ego @20d | 292 | 18 | 0.253 | 0.000247 |
 | ego_bootstrap vs ego @50d | 292 | 31.4 | 0.192 | 1.95e-05 |
+| ego_bootstrap vs ego_c300 @10d (the bootstrap variance) | 292 | 0.958 | 0.449 | 0.673 |
+| ego_c300 vs ego @10d (the acquisition search) | 292 | 9.08 | 0.325 | 0.00295 |
+| ego_bootstrap vs ego_c300 @20d (the bootstrap variance) | 292 | 1.09 | 0.411 | 0.247 |
+| ego_c300 vs ego @20d (the acquisition search) | 292 | 16.5 | 0.298 | 0.000345 |
+| ego_bootstrap vs ego_c300 @50d (the bootstrap variance) | 292 | 1.44 | 0.349 | 0.00165 |
+| ego_c300 vs ego @50d (the acquisition search) | 292 | 21.8 | 0.216 | 3.8e-05 |
 
 ## 6. Best method per problem at 50d (geometric-mean regret)
 

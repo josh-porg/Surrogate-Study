@@ -62,11 +62,16 @@ def active_learning():
     if not rows:
         return ["## Retrospective active learning: no records yet\n"]
     D = pd.DataFrame(rows)
-    rnd = D[D.scout == "none:random"].set_index(["deliv", "n", "seed"]).rel_rmse
-    D["vs_random"] = np.log(D.rel_rmse.values / rnd.reindex(pd.MultiIndex.from_frame(D[["deliv", "n", "seed"]])).values)
-    T = np.exp(D.groupby(["scout", "n"]).vs_random.mean()).unstack("n")
-    out = ["## Retrospective active learning on the FEA cache (relative RMSE vs the random scout, geometric mean over "
-           "deliverables and splits; < 1 = better than random)\n", md(T, ".2f"), ""]
+    if (D.scout == "none:random").any():
+        rnd = D[D.scout == "none:random"].set_index(["deliv", "n", "seed"]).rel_rmse
+        D["vs_random"] = np.log(D.rel_rmse.values
+                                / rnd.reindex(pd.MultiIndex.from_frame(D[["deliv", "n", "seed"]])).values)
+        T = np.exp(D.groupby(["scout", "n"]).vs_random.mean()).unstack("n")
+        out = ["## Retrospective active learning on the FEA cache (relative RMSE vs the random scout, geometric mean "
+               "over deliverables and splits; < 1 = better than random)\n", md(T, ".2f"), ""]
+    else:
+        out = [f"## Retrospective active learning on the FEA cache ({D.scout.nunique()} scouts recorded; the random "
+               "baseline has not run yet)\n"]
     P = D.groupby(["scout", "deliv"]).pick_pctile.mean().unstack("deliv")
     out += ["Optimizer proxy at all design sizes: mean true percentile of the run the surrogate would pick (0 = best):\n",
             md(P, ".3f"), ""]
@@ -134,7 +139,8 @@ def main():
     rows = []
     for a, b in (("tmf", "direct"), ("aug", "direct"), ("aug", "tmf")):
         if {a, b} <= set(pv.columns):
-            lr = np.log(pv[a] / pv[b]).dropna()
+            lr = np.log(pv[a] / pv[b])
+            lr = lr[np.isfinite(lr)]                 # a failed fit (non-finite error) has no ratio
             per = lr.groupby(level="cfg").mean()
             rows.append({"comparison": f"{a} / {b}", "geo ratio (all fits)": np.exp(lr.mean()),
                          "learners where row better": (per < 0).mean(),

@@ -964,3 +964,39 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - about a quarter (0.15 of 0.62) is category × design-factor interaction;
     - this corrects the D-27 reading ("mostly nonlinear interactions").
   - **Study paper:** §3 paragraph and `tab:ladder` added, `tab:lmm` extended, and §5 updated.
+- **R-notes · 2026-12-09 · Results in from E9x, E6_abl, E9b_ctrl, E8n, E11_fea and E11_mf** (reports regenerated).
+  - **E9x** (130 problems, 23,176 tasks):
+    - smt_krg best: average success 0.49 against 0.71 on the true function;
+    - 86 distinct best surrogate–optimizer pairs;
+    - accuracy–regret ρ median 0.55;
+    - surrogate gradient beats finite differences (strongest for mlp_ens 0.19, smt_kpls 0.21, smt_krg 0.28);
+    - optimizing the surrogate beats the best training point in 63% of tasks;
+    - at matched true evaluations, SLSQP+FD on f is best (0.74 at 50d), then tr_model_mgmt 0.71, then fit-once
+      smt_krg 0.64.
+  - **E6_abl** (AR(1) switches, against the default ar1_cokriging):
+    - kernel=se 0.77; nugget=fixed 0.86; center and restarts ≈1 (n.s.);
+    - all four together 0.38 — more than the product of the singles — but still 2.0× smt_mfk's error.
+    - The remaining gap is not explained by these four choices.
+  - **E9b_ctrl** (ego_c300 = plain EGO with the 300-candidate acquisition search):
+    - bootstrapped EGO's deficit comes from the acquisition search (ego_c300/ego 9–22×);
+    - the bootstrap variance itself is ≈ neutral (0.96–1.44 against ego_c300).
+  - **E8n:**
+    - exact-GP batch-1 cost is flat at ~0.3–0.5 ms up to n = 5000 (overhead-dominated), so upscalers give only
+      1–4×;
+    - the sparse GP's batch-1 cost grows with n (slope 1.2–1.5, not ≈0), reaching 0.5–0.9 s per point at
+      n = 1e5;
+    - there tt_grid gives a 616× speed-up, break-even after ~19 evaluations, with added error 0.0015 against the
+      model's 0.0018 (d = 8);
+    - Tucker r = 4 keeps full-grid accuracy at d = 3 with ~40× less storage.
+  - **E11_fea:**
+    - n = all: catboost best (0.103); n = 140: catboost via tmf (0.126); n = 60: ens_press (0.144);
+    - aug beats direct (geo 0.93, 70% of learners, p = 0.013);
+    - transfer ρ between the E3 and R-FEA rankings = 0.33.
+    - The paired table now drops failed (non-finite) fits; the AL comparison waits for E11_al's random baseline.
+  - **E11_mf** (free scalar model as the low fidelity, real FEA):
+    - MF gains are small and only at small n_H: mf_transfer_nn 0.86, mf_nn 0.87 and ar1_rhox 0.89 at n_H = 20,
+      all ≈1 by 140;
+    - smt_mfk 1.09–1.29, and ar1[all switches] 1.10–1.58 — the best synthetic configurations are the worst on
+      real data;
+    - the pilot-r² ≥ 0.99 rule never uses MF here (ratio 1.00): safe;
+    - nargp is most often better than HF-only (57–73% of splits).
