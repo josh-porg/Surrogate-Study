@@ -11,12 +11,44 @@ of the ranking but not its top (Spearman 0.70--0.86 between settings). This is t
 result: trees win on discontinuities and regime changes, which a mixture of engine types is. Polynomial chaos with
 least-angle regression was infeasible within the time limit on these inputs.
 
-\paragraph{Finite-element sizing (R-FEA, E11; in progress).} The thesis's 623 physical runs carry a closed-form
-low-fidelity value at every run. Three uses of it are compared for every learner (ignore it, learn the ratio of the two
-as in the thesis, or add it as an input), as are all multi-fidelity methods of Section~\ref{sec:sampling} with the
-closed-form value as a free low fidelity, and retrospective active learning with every scout. Runs are 80\,\% complete
-for the learner arm. In a smoke test SMT's multi-fidelity kriging with 20 finite-element runs reaches a relative error of
-0.23 against 0.38 for the closed-form model alone.
+\paragraph{Finite-element sizing (R-FEA, E11).} The thesis's 623 physical runs (three inputs; the sized wall
+thickness as output) carry a closed-form low-fidelity value at every run, whose relative error alone is 0.36. Every E3
+learner was fitted with three uses of it (ignore it, learn the ratio of the two as in the thesis, or add it as an input)
+on 30 paired 80/20 splits. With 60 training runs smooth learners lead (PRESS ensemble 0.144, cubic RBF 0.145, GP 0.150);
+with all 498, boosted trees do (CatBoost 0.103, XGBoost 0.107, extra-trees 0.108), and the GP family stalls at 0.116--0.121.
+Adding the closed-form value as an input beats ignoring it for 70\,\% of learners (geometric-mean ratio 0.93, $p=0.013$)
+and is better than the thesis's ratio form on average (0.86), though not consistently across learners.
+
+The reversal has a measurable cause. Along lines of constant radius and temperature the finite-element thickness
+scatters about a smooth trend by 6.7\,\% in log thickness, independently from run to run (lag-one correlation of
+successive steps $-0.45$, against $-0.5$ for independent noise), and 23\,\% of runs share a thickness value with another
+run: the sizing iteration terminates at a tolerance, which acts as solver noise. A stationary GP fitted by maximum
+likelihood assigns three times that variance to its nugget and smooths away structure it cannot represent with one
+length scale per input: the design is clustered, with 89\,\% of runs on five wall-temperature levels, and the response
+varies at different scales across them. Rougher kernels close part of the gap in ten-fold cross-validation on all runs
+(relative error 0.121 squared-exponential, 0.117 Matérn-3/2, 0.112 Matérn-1/2), and CatBoost reaches 0.102; on the
+densest temperature level alone, in two dimensions, the GP still trails (0.158 against 0.124). Trees need enough runs to
+resolve this structure, which is why they lead only at the largest training size.
+
+The same noise reverses the multi-fidelity result. With the closed-form value as a free low fidelity, multi-fidelity
+methods gain only with few finite-element runs ($n_H=20$: transfer-learned network 0.86, composite network 0.87, AR(1)
+with $\rho(x)$ 0.89 times the high-fidelity-only GP) and nothing by $n_H=140$. SMT's multi-fidelity kriging, the clear
+winner on the noise-free synthetic pairs, is here worse than high-fidelity points alone (1.09--1.29), as is the AR(1)
+configuration with SMT's settings (1.10--1.58): both interpolate. Letting SMT's kriging estimate a noise variance at each fidelity
+level brings it to 0.91--1.02. The pilot-correlation rule never selects co-kriging on these data ($r^2<0.99$ in every
+split), and so loses nothing.
+
+\paragraph{Which synthetic problems does R-FEA resemble?} In the feature space of the learned selector (fit-based
+$R^2$ of linear, quadratic, nearest-neighbour and forest models, response shape, roughness, nearest-better and dispersion
+statistics, anisotropy), computed at matched samples per dimension, the nearest E3 cells are a two-dimensional rotated
+ridge and the synthetic cliff problem modelled on the thesis, both with 10\,\% additive noise, then a monotone
+two-dimensional function. R-FEA is nearly linear in its inputs (cross-validated $R^2$ 0.97), dominated by one input
+direction and, unlike almost every synthetic cell, has many tied values. Resemblance does not transfer the ranking: the E3 learner
+ranking on the five nearest cells correlates with the R-FEA ranking no better than the ranking over all cells or over
+five random cells (Spearman 0.31--0.57 against 0.35--0.59). The features describe the 97\,\% of variance that every
+learner captures; the ranking is decided by the remaining 3\,\%, the solver noise and the non-stationary residual, which
+features computed on the raw response do not see. A selector for engineering data should therefore compute its
+features on the residual of a simple trend model as well.
 
 \paragraph{Public tabular data (E7; queued).} The change-of-basis and learned-encoder methods (projection pursuit, active
 subspaces, deep kernel learning, warped and deep GPs, Kolmogorov--Arnold networks, sparse Fourier recovery, low-rank

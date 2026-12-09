@@ -22,7 +22,8 @@ Known additive or low-rank structure, clean data & Additive/ANOVA-kernel GP, cut
 Many samples per dimension ($\geq100$) & Network ensembles trained with L-BFGS become competitive. \\
 Gradients available & Use them if an adjoint gives them; spend finite-difference evaluations on samples instead. \\
 Adaptive sampling & Sobol' or maximin first; integrated variance or LOLA-Voronoi add under 10\,\%; refit within batches; avoid tree-committee scouts. \\
-A cheap low fidelity & Pilot $r^2\geq0.99$ on the first high-fidelity points $\Rightarrow$ co-kriging (a well-configured implementation); otherwise all budget to high fidelity. Never for nonlinear relations. \\
+Simulation output with solver noise (iterative sizing, tolerances) & A GP with a learned nugget and a rough (Matérn) kernel at small $n$; boosted trees once $n$ reaches the hundreds; supply the closed-form model as an input. \\
+A cheap low fidelity & Pilot $r^2\geq0.99$ on the first high-fidelity points $\Rightarrow$ co-kriging (a well-configured implementation, with a noise variance per level if the outputs are noisy); otherwise all budget to high fidelity. Never for nonlinear relations. \\
 Optimizing a surrogate & Mean $+$ L-BFGS-B or CMA-ES with the surrogate's gradient; do not certify the model's global optimum; smooth a tree model before optimizing it, or replace it. \\
 Evaluations affordable in the hundreds & Run a managed loop (trust-region management, DYCORS) or optimize directly. \\
 \bottomrule

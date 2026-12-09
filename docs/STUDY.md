@@ -1000,3 +1000,36 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
       real data;
     - the pilot-r² ≥ 0.99 rule never uses MF here (ratio 1.00): safe;
     - nargp is most often better than HF-only (57–73% of splits).
+- **D-29 · 2026-12-09 · Why R-FEA favours trees and penalises SMT's MFK; R-FEA among the synthetic problems**
+  (author's question).
+  - **Diagnosis** (aggregate statistics only; the data stay on the laptop):
+    - **solver noise:** along constant-(T_wall, R) lines, log t_fem scatters by 6.7% about a quadratic in log p,
+      independently from run to run (lag-1 step correlation −0.45); D_at_t at the sized thickness is uncorrelated
+      between neighbours; 23% of t_fem values are tied (bisection steps).
+    - **GP over-smooths:** the ML nugget is 3× the local jitter (0.018 against 0.006 standardised). The design is
+      clustered (89% of runs on five T_wall levels).
+    - **10-fold CV, all runs:** RBF 0.121, Matérn-3/2 0.117, Matérn-1/2 0.112, CatBoost 0.102.
+    - **Densest plane alone, 2-D:** GP 0.158, CatBoost 0.124.
+    - **Ruled out:**
+      - level offsets per input level explain only 2.5–9.5% of the GP's residual;
+      - the mesh is fixed for every run (n_prof 60, n_z 12);
+      - the quantisation steps are small (median 0.5%).
+  - **SMT:**
+    - smt_krg uses eval_noise=True and sits with the GP (0.121 against 0.119);
+    - SMT's MFK default interpolates, as does AR(1)[all switches] (nugget fixed at 1e-10);
+    - both win on the noise-free synthetic pairs and lose on R-FEA.
+    - Added `SMTMFK(eval_noise=…)` (default False reproduces) and an E11_mf variant `smt_mfk[eval_noise]` (120 tasks):
+      ratio to HF-only 0.91 / 0.95 / 1.02 / 1.02 at n_H 20 / 40 / 60 / 140, against 1.16 / 1.19 / 1.29 / 1.09
+      without. Confirmed.
+  - **Similarity** (`code/analysis/e11_similarity.py`, report `results/E11_similarity.md`):
+    - method: the E10 selector features (refactored into `features_xy`, verified identical) for R-FEA training sets
+      and E3 cells at matched m (20 / 50 / 100), noise none / additive / numerical at 1% and 10%, seeds 0–2. Cached in
+      `results/E10_features.csv` (E10 reuses it); sets with n > 1000 are skipped, as in E10.
+    - nearest cells: rotated_ridge_d2 (10% additive), then thesis_cliff (10% additive / numerical), then monotone_d2.
+    - R-FEA profile: r2_lin 0.97, eff_dim90 = 1, ties 0.23, kurtosis −1.2.
+    - **Transfer:** ρ with the R-FEA ranking for the 5 nearest cells 0.53 / 0.57 / 0.31 (n 60 / 140 / all), against
+      0.56 / 0.59 / 0.35 for all cells and 0.55 / 0.54 / 0.35 for 5 random cells. Resemblance does not help.
+    - **Reading:** the features see the 97% trend, while the ranking is decided by the residual. E10 should add features
+      of the residual of a simple trend (linear/quadratic): its noise level and roughness.
+  - **Study paper:** §6 R-FEA rewritten (learners, mechanism, MF reversal, similarity); guide rows for solver noise and
+    noisy low fidelities; §4 ablation, §5 E9x full / E9b control / E8n, limitations, status and the abstract updated.

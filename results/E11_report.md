@@ -87,7 +87,7 @@ Optimizer proxy at all design sizes: mean true percentile of the run the surroga
 | gp:mepe | 0.033 | 0.040 | 0.034 | 0.037 | 0.047 | 0.050 | 0.051 | 0.031 |
 | qrf:max_variance | 0.056 | 0.076 | 0.062 | 0.060 | 0.050 | 0.067 | 0.063 | 0.067 |
 
-## Multi-fidelity arm (E11_mf, 1678 fits): the free scalar model as the low fidelity
+## Multi-fidelity arm (E11_mf, 1798 fits): the free scalar model as the low fidelity
 
 Relative RMSE of t_fem (geometric mean over splits); ratio to GP HF-only on the same split and n_H.
 
@@ -100,6 +100,7 @@ Relative RMSE of t_fem (geometric mean over splits); ratio to GP HF-only on the 
 | hf_only | 0.2096 | 0.1796 | 0.1528 | 0.1335 |
 | hierarchical_kriging | 0.2014 | 0.1808 | 0.1632 | 0.1346 |
 | hf_only[smt_krg] | 0.2027 | 0.1722 | 0.1497 | 0.1354 |
+| smt_mfk[eval_noise] | 0.1914 | 0.1714 | 0.1562 | 0.1363 |
 | mf_nn | 0.1823 | 0.1592 | 0.1530 | 0.1376 |
 | mf_transfer_nn | 0.1806 | 0.1570 | 0.1508 | 0.1378 |
 | space_mapping | 0.2021 | 0.1776 | 0.1654 | 0.1437 |
@@ -118,6 +119,7 @@ Ratio to GP HF-only:
 | ar1_rhox | 0.892 | 0.936 | 0.998 | 1 |
 | hierarchical_kriging | 0.961 | 1.01 | 1.07 | 1.01 |
 | hf_only[smt_krg] | 0.967 | 0.959 | 0.98 | 1.01 |
+| smt_mfk[eval_noise] | 0.913 | 0.954 | 1.02 | 1.02 |
 | mf_nn | 0.87 | 0.886 | 1 | 1.03 |
 | mf_transfer_nn | 0.862 | 0.874 | 0.987 | 1.03 |
 | space_mapping | 0.964 | 0.989 | 1.08 | 1.08 |
@@ -142,6 +144,7 @@ Share of splits better than GP HF-only:
 | mf_transfer_nn | 0.63 | 0.63 | 0.43 | 0.33 |
 | nargp | 0.57 | 0.73 | 0.63 | 0.67 |
 | smt_mfk | 0.30 | 0.13 | 0.10 | 0.13 |
+| smt_mfk[eval_noise] | 0.53 | 0.43 | 0.33 | 0.40 |
 | space_mapping | 0.53 | 0.30 | 0.37 | 0.20 |
 
 Pilot-r² rule (co-kriging if r² ≥ t, else HF-only):

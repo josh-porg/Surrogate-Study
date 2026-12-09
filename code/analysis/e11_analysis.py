@@ -91,7 +91,9 @@ def multi_fidelity():
             if r["key"] in seen or r.get("status") != "ok":
                 seen.add(r["key"]); continue
             seen.add(r["key"]); c = r["cfg"]
-            lab = c["method"] + (f"[{c['base']}]" if "base" in c else "") + ("[all switches]" if c.get("mf_kw") else "")
+            kw = c.get("mf_kw") or {}
+            lab = (c["method"] + (f"[{c['base']}]" if "base" in c else "")
+                   + ("[eval_noise]" if kw.get("eval_noise") else "[all switches]" if kw else ""))
             rows.append(dict(method=lab, nH=c["n_H"], seed=c["seed"], rel=r["rel_rmse"], r2=r["pilot_r2"],
                              tau=r.get("tau"), pick=r.get("pick_pctile"), choice=r.get("choice"),
                              scalar=r["rel_rmse_scalar_only"]))

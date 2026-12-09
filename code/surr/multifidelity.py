@@ -340,12 +340,19 @@ class AR1RhoX(MFMethod):
 @_reg
 class SMTMFK(MFMethod):
     """SMT's MFK (recursive multi-fidelity kriging, Le Gratiet's formulation), with SMT's default options: the
-    implementation most engineering users reach for. Learns its own LF model (low_prefit unused)."""
+    implementation most engineering users reach for. Learns its own LF model (low_prefit unused).
+    eval_noise=True lets MFK estimate a noise variance per level instead of interpolating (E11_mf, D-29); the default
+    False is SMT's own default and reproduces E6x/E11_mf."""
     name = "smt_mfk"
+
+    def __init__(self, eval_noise=False, **kw):
+        super().__init__(**kw)
+        self.eval_noise = eval_noise
 
     def fit(self, UL, yL, UH, yH):
         from smt.applications import MFK
-        self.m = MFK(theta0=[1e-2] * UH.shape[1], print_global=False)
+        opts = dict(eval_noise=True) if self.eval_noise else {}
+        self.m = MFK(theta0=[1e-2] * UH.shape[1], print_global=False, **opts)
         self.m.set_training_values(np.asarray(UL), np.asarray(yL).reshape(-1, 1), name=0)
         self.m.set_training_values(np.asarray(UH), np.asarray(yH).reshape(-1, 1))
         self.m.train(); return self

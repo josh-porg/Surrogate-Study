@@ -26,11 +26,15 @@ success rate). The surrogate's own gradient beats finite differences of it (IPOP
 L-BFGS-B and SLSQP with surrogate gradients lead at small budgets ($10d$ evaluations), and population methods such as
 particle swarms lead only at the full $500d$.
 
-\paragraph{Interim: 133 more problems (E9x, 63\,\% complete).} The pattern holds on the extension: SMT kriging leads
-(66\,\% success; but it is restricted to $n\le500$, so its average excludes the largest designs and needs a paired
-comparison), followed by the heteroscedastic GP, SMT-KPLS, the GP and the ensemble (53--54\,\%); the rational learner is
-mid-table (51\,\%) despite its accuracy advantage on rational structure; trees trail (27--41\,\%); the accuracy--regret rank
-correlation has median 0.56.
+\paragraph{130 more problems (E9x).} The pattern holds on the extension (23\,176 tasks, noise-free, $10d$ and $50d$
+points). Averaged over optimizers, SMT kriging and the ensemble lead (49 and 48\,\% success, against 71\,\% for the same
+optimizers on the true function), followed by the heteroscedastic GP, SMT-KPLS and the GP (43--44\,\%); the rational
+learner is mid-table (41\,\%) despite its accuracy advantage on rational structure, and trees, MARS and inverse-distance
+weighting trail (14--22\,\%). Eighty-six different surrogate--optimizer pairs are best on the 130 problems, and the
+accuracy--regret rank correlation has median 0.55. The surrogate's own gradient beats finite differences of it for every
+optimizer (regret ratio 0.41 for multistart IPOPT to 0.95 for Barzilai--Borwein descent), most for the models with
+exact, smooth gradients (0.19 for the network ensemble, 0.21--0.28 for SMT's kriging). Optimizing the surrogate beats the
+best training point in 63\,\% of tasks.
 
 \subsection{Fit once, manage the loop, or optimize directly (E9b)}
 With the same budget of true evaluations ($50d$), loops that keep querying the true function succeed more often than any
@@ -38,7 +42,12 @@ fit-once pipeline: trust-region model management 71\,\%, DYCORS 67\,\%, TuRBO 64
 fit-once surrogate and optimizer and 28\,\% for Sobol' or random sampling. DYCORS leads at $10d$ (58\,\%) and its loop costs a
 tenth of EGO's (59\,s against 618\,s per run at $d=10$). But COBYLA run directly on the true function, without exact
 gradients, matches the best loop (72\,\% at $50d$): on these benchmarks a managed loop pays against fitting once, and
-against direct optimization only when evaluations are expensive enough to make $50d$ of them unaffordable.
+against direct optimization only when evaluations are expensive enough to make $50d$ of them unaffordable. On the 130
+problems of E9x the order is the same: SLSQP with finite differences on the true function succeeds in 74\,\% of tasks at
+$50d$, trust-region management in 71\,\% and the best fit-once pipeline (SMT kriging with L-BFGS-B) in 64\,\%.
+EGO with bootstrapped kriging variance trails plain EGO by 9--31 times in regret; plain EGO restricted to the same
+300-candidate acquisition search is as poor (9--22 times), while the bootstrap variance itself makes no consistent
+difference (0.96--1.44 against that control): the deficit is the acquisition search, not the variance estimate.
 
 \subsection{Upscaling for optimization (E8)}
 Upscaling builds a smooth, cheap representation from a fitted learner's predictions. For tree ensembles, whose gradient
@@ -53,8 +62,16 @@ every smoothed tree (success 0.47--0.48): replacing a tree model is better than 
 For the GP the case for upscaling is computational. A representation built from $M$ model calls repays its construction
 after about $M$ optimizer evaluations (review, Section~8b), so a tensor spline paid immediately in two dimensions
 ($M=144$--$576$; optimizer time 5.5\,s $\to$ 1.6\,s at unchanged accuracy) and not in five ($M\approx2.5\cdot10^5$), and a
-Smolyak grid evaluated through a global basis was slower than every GP it upscaled. E8's GPs have at most 500 points;
-the regime where the saving matters ($n=10^4$--$10^5$) is tested in E8n (queued).
+Smolyak grid evaluated through a global basis was slower than every GP it upscaled.
+
+At large $n$ the saving is real (E8n). For exact GPs up to $n=5000$ a single prediction costs 0.3--0.5\,ms regardless of
+$n$, because per-call overhead dominates the $O(n)$ mean, so upscaling gains at most a factor of four. A sparse
+variational GP, needed beyond that, does not have the $n$-independent prediction cost its inducing-point form suggests:
+in the implementation tested it grows as $n^{1.2\text{--}1.5}$ and reaches 0.5--0.9\,s per point at $n=10^5$. There a
+tensor-train grid evaluates 616 times faster ($d=8$), repays its construction after about 19 evaluations, and adds an
+error of $1.5\cdot10^{-3}$ to the model's own $1.8\cdot10^{-3}$. A Tucker-compressed grid of rank 4 keeps full-grid
+accuracy in three dimensions with 40 times less storage. Upscaling is therefore a large-$n$ tool: unnecessary for the
+designs of a typical study, decisive once the intermediate model itself is expensive to evaluate.
 
 \subsection{How the optimizer should consume the model (E15)}
 On smooth surrogates the plain interface---the predictive mean, optimized by L-BFGS-B or CMA-ES---is as good as anything

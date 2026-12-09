@@ -80,9 +80,13 @@ $-0.56$ across methods), consistent with the criticism of correlation alone as a
 \paragraph{The SMT result is a multi-fidelity effect, and implementation matters.} SMT's kriging on high-fidelity points
 alone is 0.65 times the study's GP at matched cost; its multi-fidelity kriging is 0.28 times its own high-fidelity-only
 kriging (69\,\% of cells, $p=7\cdot10^{-4}$), and $0.65\times0.28\approx0.18$. The study's AR(1) co-kriging implements the
-same model and gains only 0.91. On one cell, a squared-exponential kernel, a constant trend, five restarts and a fixed
-nugget bring it to SMT's error ($1.9\cdot10^{-4}$ against $1.8\cdot10^{-4}$, from $5.1\cdot10^{-3}$); the ablation over
-all cells is queued. Rankings of named multi-fidelity methods are therefore rankings of implementations.
+same model and gains only 0.91. An ablation over all 1\,620 cells isolates SMT's implementation choices one at a time:
+a squared-exponential kernel in place of Matérn-5/2 reduces the AR(1) error to 0.77 times and a fixed, near-zero nugget to
+0.86 times ($p<0.01$ for both), while centring the data and restarting the hyperparameter search change nothing
+measurable. All four together give 0.38 times, more than the product of their separate effects, but still 2.0 times
+SMT's error; the remainder lies in choices not ablated (hyperparameter bounds, initialisation, optimizer). Rankings of
+named multi-fidelity methods are therefore rankings of implementations. All synthetic pairs are noise-free, which favours
+interpolating configurations; on finite-element data with solver noise the order reverses (Section~\ref{sec:realdata}).
 
 \paragraph{A safe rule.} Decide before spending the low-fidelity budget: compute the squared correlation between the
 fidelities on the first high-fidelity points (which, in a nested design, come with low-fidelity values) and use

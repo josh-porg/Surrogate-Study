@@ -625,7 +625,9 @@ def exp_E11_al():
 E11_MF_METHODS = [("hf_only", {}), ("hf_only", {"base": "smt_krg"}), ("ar1_cokriging", {}),
                   ("ar1_cokriging", {"mf_kw": {"kernel": "se", "center": True, "restarts": 5, "nugget": "fixed"}}),
                   ("ar1_rhox", {}), ("smt_mfk", {}), ("nargp", {}), ("feature_aug", {}), ("hierarchical_kriging", {}),
-                  ("bridge_add", {}), ("space_mapping", {}), ("mf_nn", {}), ("mf_transfer_nn", {}), ("cv_select", {})]
+                  ("bridge_add", {}), ("space_mapping", {}), ("mf_nn", {}), ("mf_transfer_nn", {}), ("cv_select", {}),
+                  # 2026-12-09 (D-29): MFK with a learned noise variance — real FEA output carries ~7 % sizing noise
+                  ("smt_mfk", {"mf_kw": {"eval_noise": True}})]
 
 
 def exp_E11_mf():

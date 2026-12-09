@@ -40,6 +40,17 @@ KEYCOLS = ["problem", "n", "noise", "level", "seed"]
 
 
 def features(problem, n, noise, level, seed):
+    from surr import noise as N, problems as P, samplers as S
+    p = P.get(problem); d = p.d
+    U = S.make("sobol", n, d, seed=seed)                                 # as runner.task_learner (sampler "sobol")
+    T = S.sobol(4096, d, seed=10_000 + seed)
+    scale = float(p.f_unit(T).std())
+    y = N.apply(noise, level, p.f_unit(U), U, scale, seed=20_000 + seed)
+    return dict(problem=problem, n=n, noise=noise, level=level, seed=seed) | features_xy(U, y)
+
+
+def features_xy(U, y):
+    """The selector features of one training set (inputs in the unit cube): usable on any data, synthetic or real."""
     import warnings
     warnings.filterwarnings("ignore")
     from scipy import stats
@@ -49,16 +60,11 @@ def features(problem, n, noise, level, seed):
     from sklearn.neighbors import KNeighborsRegressor, NearestNeighbors
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import PolynomialFeatures
-    from surr import noise as N, problems as P, samplers as S
-    p = P.get(problem); d = p.d
-    U = S.make("sobol", n, d, seed=seed)                                 # as runner.task_learner (sampler "sobol")
-    T = S.sobol(4096, d, seed=10_000 + seed)
-    scale = float(p.f_unit(T).std())
-    y = N.apply(noise, level, p.f_unit(U), U, scale, seed=20_000 + seed)
+    n, d = U.shape
     z = (y - y.mean()) / (y.std() + 1e-300)
     kf = KFold(5, shuffle=True, random_state=0)
     r2 = lambda pred: float(1 - np.mean((pred - z) ** 2) / np.mean(z ** 2))
-    f = dict(problem=problem, n=n, noise=noise, level=level, seed=seed, d=d, log_m=float(np.log(n / d)),
+    f = dict(d=d, log_m=float(np.log(n / d)),
              skew=float(stats.skew(z)), kurt=float(stats.kurtosis(z)),
              ties=float(1 - len(np.unique(np.round(z, 9))) / len(z)))
     f["r2_lin"] = r2(cross_val_predict(LinearRegression(), U, z, cv=kf))

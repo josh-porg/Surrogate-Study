@@ -5,6 +5,8 @@
 \item Rankings of named methods are rankings of implementations at their default settings: two implementations of AR(1)
   co-kriging differ by an order of magnitude in error (Section~\ref{sec:sampling}). The two largest families were tested
   for sensitivity to their configuration budgets (E3s); the others were not.
+\item The synthetic bi-fidelity pairs are noise-free, which favours interpolating multi-fidelity configurations; the one
+  real pair with solver noise reverses their order (Section~\ref{sec:realdata}).
 \item Exact GPs and RBF interpolants are capped at $n\le1000$ and SMT kriging at $n\le500$; large-sample conclusions rest
   on E7 and E8n.
 \item Ten instances per optimization cell limit per-problem power; inference uses the problem as the unit.
@@ -14,6 +16,6 @@
 
 \section{Status of this draft}
 \label{sec:status}
-Complete: E1--E3, E3s, E5, E6, E8, E9, E9b, E12--E15 and the R-AIR arm of E4. Running: E9x (63\,\%) and E11 (learner
-arm 80\,\%). Queued: the AR(1) ablation, E8n, E4 mechanism probes, E7, E16, E14x and the full E9x design, then the learned
-selector (E10). Interim numbers will change.
+Complete: E1--E3, E3s, E5, E6 with its ablation, E8, E8n, E9, E9x, E9b with its control, E12--E15, the R-AIR arm of E4
+and the learner and multi-fidelity arms of E11. Running: E4 mechanism probes and E11 active learning. Queued: E7, E16,
+E14x and the full-factorial complement of E9x, then the learned selector (E10). Interim numbers will change.
