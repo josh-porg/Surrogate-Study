@@ -19,16 +19,38 @@ with all 498, boosted trees do (CatBoost 0.103, XGBoost 0.107, extra-trees 0.108
 Adding the closed-form value as an input beats ignoring it for 70\,\% of learners (geometric-mean ratio 0.93, $p=0.013$)
 and is better than the thesis's ratio form on average (0.86), though not consistently across learners.
 
-The reversal has a measurable cause. Along lines of constant radius and temperature the finite-element thickness
-scatters about a smooth trend by 6.7\,\% in log thickness, independently from run to run (lag-one correlation of
-successive steps $-0.45$, against $-0.5$ for independent noise), and 23\,\% of runs share a thickness value with another
-run: the sizing iteration terminates at a tolerance, which acts as solver noise. A stationary GP fitted by maximum
-likelihood assigns three times that variance to its nugget and smooths away structure it cannot represent with one
-length scale per input: the design is clustered, with 89\,\% of runs on five wall-temperature levels, and the response
-varies at different scales across them. Rougher kernels close part of the gap in ten-fold cross-validation on all runs
-(relative error 0.121 squared-exponential, 0.117 Matérn-3/2, 0.112 Matérn-1/2), and CatBoost reaches 0.102; on the
-densest temperature level alone, in two dimensions, the GP still trails (0.158 against 0.124). Trees need enough runs to
-resolve this structure, which is why they lead only at the largest training size.
+The trees' lead depends on how the test runs are chosen (Table~\ref{tab:levelsplit}). The runs lie on shared input
+levels (80 pressures, 84 radii, 32 temperatures, with 89\,\% of runs on five temperature levels), so a random split
+leaves almost every test run on levels that also appear in training. Holding out whole pressure levels instead---the
+situation of a new design at a new load---reverses the ranking: the cubic RBF (0.134), the PRESS ensemble and the
+heteroscedastic GP (0.142) lead, and random forest, extra-trees and XGBoost fall to 0.21--0.27. Structure tied to
+individual levels, which trees can memorise, is no help at a new design point. Each output is also the result of an
+iterative sizing search: along lines of constant radius and temperature the thickness scatters about a smooth trend by
+6.7\,\% in log thickness, independently from run to run (lag-one correlation of successive steps $-0.45$, against
+$-0.5$ for independent noise), and 23\,\% of runs share a thickness value with another run. A stationary GP fitted by
+maximum likelihood assigns three times that variance to its nugget.
+
+\begin{table}[ht]
+\centering\small
+\caption{On R-FEA the ranking depends on how the test runs are chosen: trees lead on a random split and trail when
+whole pressure levels are held out. Relative RMSE of the sized thickness, ten-fold cross-validation on all 623 runs.}
+\label{tab:levelsplit}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Learner & Random runs & Pressure levels held out & Radius levels held out \\
+\midrule
+CatBoost & \textbf{0.103} & 0.173 & 0.135 \\
+PRESS ensemble & 0.110 & 0.142 & 0.127 \\
+Extra-trees & 0.113 & 0.217 & \textbf{0.125} \\
+Random forest & 0.115 & 0.267 & 0.138 \\
+Heteroscedastic GP & 0.116 & 0.142 & 0.137 \\
+XGBoost & 0.117 & 0.206 & 0.139 \\
+Cubic RBF & 0.119 & \textbf{0.134} & 0.126 \\
+SMT kriging & 0.119 & 0.163 & 0.137 \\
+GP (Matérn-5/2) & 0.119 & 0.195 & 0.146 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 The same noise reverses the multi-fidelity result. With the closed-form value as a free low fidelity, multi-fidelity
 methods gain only with few finite-element runs ($n_H=20$: transfer-learned network 0.86, composite network 0.87, AR(1)
@@ -46,8 +68,8 @@ two-dimensional function. R-FEA is nearly linear in its inputs (cross-validated 
 direction and, unlike almost every synthetic cell, has many tied values. Resemblance does not transfer the ranking: the E3 learner
 ranking on the five nearest cells correlates with the R-FEA ranking no better than the ranking over all cells or over
 five random cells (Spearman 0.31--0.57 against 0.35--0.59). The features describe the 97\,\% of variance that every
-learner captures; the ranking is decided by the remaining 3\,\%, the solver noise and the non-stationary residual, which
-features computed on the raw response do not see. A selector for engineering data should therefore compute its
+learner captures; the ranking is decided by the remaining 3\,\%---solver noise and structure tied to the input
+levels---which features computed on the raw response do not see. A selector for engineering data should therefore compute its
 features on the residual of a simple trend model as well.
 
 \paragraph{Public tabular data (E7; queued).} The change-of-basis and learned-encoder methods (projection pursuit, active

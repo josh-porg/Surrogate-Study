@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+% Short note spun off the surrogate study (STUDY D-29, D-30). Numbers: results/E11_report.md, E11_levelsplit.md,
+% E11_similarity.md, SIZING_report.md.
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{Sized Finite-Element Outputs Are Optimizer Outputs:\\ Consequences for Surrogate Modeling}
+\author{J. Poznanski}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Surrogate benchmarks treat a simulation output as a smooth function of its inputs. A sized finite-element output is
+not: each value is the solution of a design problem---the thinnest wall that satisfies every failure criterion---found
+by an iterative search. On 623 sized finite-element runs of a pressurised duct, this origin leaves four signatures: a
+solver scatter of 6.7\,\% that is independent from run to run, 23\,\% of tied outputs, kinks where the governing
+criterion changes, and runs placed on shared input levels. The signatures change the conclusions a surrogate study draws.
+Multi-fidelity kriging with the default settings of a widely used toolbox interpolates the scatter and is worse than
+high-fidelity data alone (1.09--1.29 times the error); estimating a noise variance at each fidelity level restores a gain
+(0.91--1.02). Boosted trees appear best on a random split of the runs but fall from first to fifth, and random forests to
+last, when whole pressure levels are held out; smooth learners with a learned noise level then lead. Features
+describing the raw response place the data near smooth ridge problems and do not predict the ranking. Closed-form sizing
+test problems that reproduce the scatter, the ties, the kinks, discrete-choice jumps and the difference between an
+optimal design variable and an optimal value are provided, with exact solutions for scoring.
+\end{abstract}
+
+\section{Introduction}
+Engineering surrogate studies sample a simulation, fit a learner and report test error on held-out runs
+\cite{forrester2008engineering,gramacy2020surrogates}. When the simulation output is a response---a stress, a
+drag---the usual model of a smooth function plus small numerical noise is reasonable
+\cite{forrester2006design,more2011estimating}. Many engineering datasets record something else: a sized quantity, the
+solution of an optimization problem posed at each input. Its properties are those of the solver as much as those of the
+physics. This note documents the consequences on a finite-element sizing dataset, identifies the mechanisms, and provides
+closed-form test problems that carry them.
+
+\section{Data and observation}
+The dataset holds 623 converged, physical runs of a finite-element sizing study of a pressurised duct
+\cite{poznanski2026towards}: duct radius, pressure (log scale) and wall temperature as inputs, the minimum wall thickness
+satisfying the design criteria as output, and a closed-form estimate of the same thickness at every run (relative error
+0.36). Every learner of the companion study was fitted to the logarithm of the thickness on 30 random 80/20 splits. With
+60 training runs smooth learners lead (relative error 0.144--0.150); with all 498, boosted trees do (CatBoost 0.103),
+and every Gaussian-process (GP) variant stalls at 0.116--0.121.
+
+\section{Signatures of an optimizer output}
+\paragraph{Solver scatter and ties.} Along lines of constant radius and temperature the thickness scatters about a
+smooth trend in pressure by 6.7\,\% in log thickness. Successive steps along a line have lag-one correlation $-0.45$,
+close to the $-0.5$ of independent noise, and the closed-form estimate along the same lines is exactly linear. The damage
+measure at the sized thickness varies without correlation between neighbouring runs. A search that brackets the
+thickness and stops at a tolerance on a numerically rippled constraint produces exactly this: the search stops at one of
+several nearby crossings. The fixed bracket quantises the result, and 23\,\% of runs share their thickness with another
+run.
+
+\paragraph{Design variable versus value.} The sized thickness is an optimal design variable, not an optimal value. For a
+constraint-active optimum $t^\star$ with utilisation $u(t)\propto t^{-k}$, a relative constraint error $\varepsilon$
+moves the solution by $\delta t/t\approx\varepsilon/k$: the error passes to the output at first order. For an interior
+optimum of a cost $C$ with curvature $\kappa$ in $\log x$, a relative cost error $\varepsilon$ moves the argmin by
+\begin{equation}
+  |\delta\log x| \approx \sqrt{2\varepsilon/\kappa},
+\end{equation}
+which is larger than $\varepsilon$ for small $\varepsilon$, while the optimal value changes only by $O(\varepsilon)$
+(the envelope theorem). Outputs that are design variables are the noisy ones.
+
+\paragraph{Shared input levels.} Sizing campaigns sweep inputs on grids: the runs lie on 80 pressures, 84 radii and 32
+temperatures, with 89\,\% of runs on five temperature levels. A random split of the runs leaves almost every test run on
+levels present in training.
+
+\section{Consequences}
+\paragraph{Interpolating multi-fidelity models fail.} With the closed-form estimate as a free low fidelity, SMT's
+multi-fidelity kriging \cite{bouhlel2019smt} at its default settings---no noise term, as suits deterministic
+simulations---is worse than a GP on the high-fidelity runs alone (1.09--1.29 times the error for 20--140 runs), and so is
+an AR(1) co-kriging with a near-zero fixed nugget (1.10--1.58). On the noise-free synthetic pairs of the companion study
+the same configurations are the best available. Estimating a noise variance at each level brings SMT's model to
+0.91--1.02, consistent with the case for the nugget in computer experiments \cite{gramacy2012cases}.
+
+\paragraph{The tree advantage is a property of the split.} Table~\ref{tab:split} repeats the comparison with folds
+formed three ways. When whole pressure levels are held out---a new design at a new load---the cubic RBF, the PRESS
+ensemble and the heteroscedastic GP lead, CatBoost falls to fifth, and random forests, extra-trees and XGBoost are worst.
+Structure tied to individual levels can be memorised by trees and is no help at a new design point.
+
+\begin{table}[ht]
+\centering\small
+\caption{Trees lead on a random split and trail when whole pressure levels are held out. Relative RMSE of the sized
+thickness, ten-fold cross-validation on all 623 runs.}
+\label{tab:split}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Learner & Random runs & Pressure levels held out & Radius levels held out \\
+\midrule
+CatBoost \cite{prokhorenkova2018catboost} & \textbf{0.103} & 0.173 & 0.135 \\
+PRESS-weighted ensemble & 0.110 & 0.142 & 0.127 \\
+Extra-trees & 0.113 & 0.217 & \textbf{0.125} \\
+Random forest & 0.115 & 0.267 & 0.138 \\
+Heteroscedastic GP & 0.116 & 0.142 & 0.137 \\
+XGBoost & 0.117 & 0.206 & 0.139 \\
+Cubic RBF & 0.119 & \textbf{0.134} & 0.126 \\
+SMT kriging & 0.119 & 0.163 & 0.137 \\
+GP, Matérn-5/2 & 0.119 & 0.195 & 0.146 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Response features miss it.} In the feature space of a learned surrogate selector (cross-validated fit of
+linear, quadratic, nearest-neighbour and forest models; response shape; roughness; anisotropy), the nearest of 82
+benchmark problems are a two-dimensional rotated ridge and a sigmoidal cliff, both with 10\,\% noise: the thickness is
+nearly linear in its inputs (cross-validated $R^2=0.97$). The benchmark ranking on the five nearest problems correlates
+with the dataset's ranking no better than the ranking on five random problems (Spearman 0.31--0.57 against
+0.35--0.55). The features see the trend every learner fits; the ranking is decided in the remaining 3\,\% of variance.
+
+\section{Closed-form sizing test problems}
+Five problems, each with an exact solution (the truth a designer wants) and an observed variant (what an emulated solver
+returns), make the signatures available for benchmarking.
+\begin{itemize}
+\item \texttt{sz\_vessel} ($d=3$: radius, log pressure, temperature). Thinnest ring-stiffened cylinder wall,
+  $t^\star=\max\{t_y,t_b\}$, with yield thickness $t_y=S\,pR/\sigma_y(T)$ and buckling thickness
+  $t_b=R\,[4(1-\nu^2)S\,p/(k_sE(T))]^{1/3}$; $\sigma_y$ and $E$ interpolated linearly in a temperature table. Observed by
+  bisection on $[0,t_{\max}]$ (14 halvings) of a utilisation carrying a $\pm15\,\%$ ripple whose phase varies with the
+  geometry. Solver scatter 5.5\,\%, 26\,\% ties, the governing criterion switching inside the domain. Its low fidelity is
+  the yield formula with a linear strength fit.
+\item \texttt{sz\_vessel\_campaign}: as above with part of the ripple shared by every run at the same pressure (a fixed
+  offset per load case), for testing split dependence.
+\item \texttt{sz\_panel} ($d=4$). Skin thickness of the lightest stiffened panel over 0--10 stiffeners; closed-form
+  buckling and yield thicknesses per count. The output jumps where the optimal count changes.
+\item \texttt{sz\_pipe\_d}, \texttt{sz\_pipe\_c} ($d=4$). Economic pipe diameter
+  $D^\star=\max\{(5B/1.5A)^{1/6.5},D_v\}$ of the annual cost $C(D)=AD^{1.5}+BD^{-5}$ with a velocity bound $D_v$, found by
+  golden-section search on a cost with a $\pm1\,\%$ ripple; the diameter (an argmin) carries 2.6\,\% scatter, the cost
+  at the found diameter (a value) 0.3\,\%.
+\end{itemize}
+
+\paragraph{What the problems reproduce.} On the vessel with its closed-form low fidelity, SMT's default multi-fidelity
+kriging is again worse than high-fidelity data alone (1.20--1.41 times the error for 20--140 runs), and estimating the
+noise variance restores a gain (0.79--0.96). The GP's maximum-likelihood nugget matches the solver scatter on a
+space-filling design (0.95 times its variance on the vessel) and exceeds it five-fold where the output jumps (panel).
+On space-filling designs the GP family is the most accurate learner on every problem and size: the scatter, ties, kinks
+and jumps alone do not favour trees. On a design built like the dataset's (89\,\% of runs on five planes, partial grids,
+shared levels), with a solver offset per pressure level (\texttt{sz\_vessel\_campaign}, 500 runs), trees profit from the
+random split as on the dataset---CatBoost's error rises from 0.074 to 0.087 when whole levels are held out, the GP's from
+0.069 to 0.070---but the GP family still leads under both splits. The level-tied structure that puts trees first on the
+dataset is therefore larger than a per-level solver offset of the size tested; its source is not identified.
+
+\section{Recommendations}
+\begin{itemize}
+\item Treat sized outputs as noisy: fit a noise variance in every kriging model, including each level of a
+  multi-fidelity model, and estimate the scatter along a line of runs before choosing an interpolator
+  \cite{more2011estimating}.
+\item Validate on held-out input levels when the runs share levels; a random split rewards memorising the levels.
+\item Where possible, record the optimal value or the active-constraint margins alongside the optimal design variable;
+  the value is first-order insensitive to the search error.
+\item Benchmark surrogate methods on problems whose outputs are optimizer outputs, such as the problems above, as well as
+  on smooth test functions.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}
+\item One sizing dataset is analysed; the mechanisms are general, their magnitudes are not.
+\item The level-held-out comparison is ten-fold on all runs, not the 30 paired splits of the random comparison.
+\item The test problems' ripple is a model of solver error, tuned to the dataset's scatter and tie rate, not derived
+  from a particular solver.
+\end{itemize}
+
+\bibliographystyle{unsrtnat}
+\bibliography{../paper/refs}
+\end{document}

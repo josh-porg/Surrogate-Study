@@ -516,3 +516,6 @@ the tabular-ML vs engineering disagreement. That is the paper.
 | Durrande, Ginsbourger, Roustant, Carraro 2013, J. Multivar. Anal. 115, ANOVA kernels | `gp_anova` | ○ from memory |
 | Li, Rosenthal, Rabitz 2001, J. Phys. Chem. A 105, HDMR (RS-HDMR) | `rs_hdmr` | ○ from memory |
 | Rabitz & Aliş 1999, J. Math. Chem. 25, foundations of HDMR (cut-HDMR) | `selfdesign.CutHDMR` | ○ from memory |
+| Moré & Wild 2011, SIAM J. Sci. Comput. 33(3) 1292–1314, doi 10.1137/100786125, computational noise (ECnoise) | sizing note, R-FEA jitter | ✓ checked 2026-12-09 |
+| Forrester, Keane & Bressloff 2006, AIAA J. 44(10) 2331–2339, doi 10.2514/1.20068, kriging for "noisy" computer experiments | sizing note | ✓ checked 2026-12-09 |
+| Gramacy & Lee 2012, Stat. Comput. 22 713–722, doi 10.1007/s11222-010-9224-x, cases for the nugget | sizing note, MFK eval_noise | ✓ checked 2026-12-09 |

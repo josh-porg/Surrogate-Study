@@ -1033,3 +1033,35 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
       of the residual of a simple trend (linear/quadratic): its noise level and roughness.
   - **Study paper:** §6 R-FEA rewritten (learners, mechanism, MF reversal, similarity); guide rows for solver noise and
     noisy low fidelities; §4 ablation, §5 E9x full / E9b control / E8n, limitations, status and the abstract updated.
+- **D-30 · 2026-12-11 · Sized outputs are optimizer outputs: short note, sizing test problems, split dependence**
+  (author's request).
+  - **Test problems** (`code/surr/problems/sizing.py`, own registry SIZING; `problems.get` finds them; no existing
+    experiment's problem list changes). Each has a `.clean` exact closed form and an observed variant through an
+    emulated solver:
+    - **sz_vessel** (d = 3): max(yield, buckling) with a temperature table; bisection on a ±15% rippled utilisation
+      (14 halvings, fixed bracket). Scatter 5.5%, ties 26%, yield governs about half the domain; low fidelity
+      `vessel_low`.
+    - **sz_vessel_campaign**: adds a ripple shared per pressure level (amplitude 0.15) to an independent ripple (0.12).
+    - **sz_panel** (d = 4): lightest panel over 0–10 stiffeners; the output jumps.
+    - **sz_pipe_d / sz_pipe_c** (d = 4): golden-section search on a ±1% rippled cost; the argmin carries 2.6% scatter
+      and the value 0.3% (envelope theorem).
+  - **Validation** (`code/analysis/sizing_check.py`, `results/SIZING_report.md`, raw in `results/raw/SIZING`):
+    - **MF on sz_vessel:** smt_mfk 1.20 / 1.29 / 1.41 against HF-only, smt_mfk[eval_noise] 0.79 / 0.85 / 0.96 —
+      reproduces R-FEA.
+    - **GP nugget / scatter variance:** vessel 0.95, panel 5.0.
+    - **Learners on Sobol' designs:** the GP family is best on every problem and size; trees never win.
+    - **Clustered R-FEA-like pool** (623 runs, random vs level-held-out splits): the GP family still wins. On the
+      campaign variant CatBoost's error rises 0.074 → 0.087 when levels are held out, the GP's 0.069 → 0.070.
+    - **Similarity to R-FEA:** sz_pipe_d is nearest (rank 1–7); sz_vessel ranks 10–41.
+  - **R-FEA split dependence** (`code/analysis/e11_levelsplit.py`, `results/E11_levelsplit.md`; 10-fold, all runs):
+    - random split: catboost is best (0.103);
+    - pressure levels held out: rbf_tps 0.134, ens_press 0.142, hetgp 0.142, catboost 0.173, gp 0.195, xgb 0.206,
+      extratrees 0.217, rf 0.267;
+    - radius levels held out: extratrees 0.125, rbf 0.126, ens 0.127.
+    - **Correction to D-29's reading:** the trees' lead on R-FEA is a property of the random split (level-tied
+      structure), not of the noise or non-stationarity. The emulated per-level offsets are too small to reproduce it,
+      and its source is not identified.
+  - **Papers:**
+    - Short note `paper_note/` (5 pp.).
+    - Study paper: §6 (`tab:levelsplit`), the guide row and the abstract qualified.
+    - Bib: Moré & Wild 2011, Forrester et al. 2006, Gramacy & Lee 2012 (verified).

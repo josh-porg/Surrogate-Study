@@ -27,7 +27,7 @@ predictable from those features. Accuracy predicts optimization quality only mod
 0.46--0.56). A Gaussian-process variance scout ties with a Sobol' design. Co-kriging pays only for strongly correlated
 fidelities, so a pilot-correlation rule is a safe default, and two implementations of the same co-kriging model differ by
 an order of magnitude in error; on finite-element data with solver noise the interpolating configurations that win on
-noise-free pairs lose, and boosted trees overtake Gaussian processes once a few hundred runs are available. Smoothing a tree ensemble makes it optimizable but not competitive with smooth learners,
+noise-free pairs lose, and boosted trees lead only when test runs share input levels with training runs. Smoothing a tree ensemble makes it optimizable but not competitive with smooth learners,
 and the certified global optimum of a trained surrogate is no better a design than a local one.
 \end{abstract}
 

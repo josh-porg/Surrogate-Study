@@ -6,6 +6,7 @@ experimental settings; they are listed in CONDITIONS so the coverage matrix can 
 from .base import REGISTRY, Problem, register  # noqa: F401
 from . import vlse, engineering, probes, mf, rational  # noqa: F401  (registration side effects)
 from .mf import MF_REGISTRY  # noqa: F401
+from .sizing import SIZING  # noqa: F401  (own registry: no existing experiment's problem list changes)
 
 CONDITIONS = {
     "noise_none": "deterministic outputs",
@@ -44,7 +45,7 @@ def core_set():
 
 
 def get(name: str) -> Problem:
-    return REGISTRY[name]
+    return REGISTRY[name] if name in REGISTRY else SIZING[name]
 
 
 def by_block(block: str):
