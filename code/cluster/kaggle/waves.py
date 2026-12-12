@@ -133,11 +133,16 @@ def wait_all(slug, user, k, poll=300):
         nap(poll)
 
 
-def until_ok(cmd, what, wait=600):
+def until_ok(cmd, what, wait=600, satisfied=None):
     """Run cmd until it exits 0, retrying every `wait` s (network drops, laptop asleep or travelling). Never gives up:
-    pushing the next wave before the previous one is pulled would make its output an older kernel version."""
+    pushing the next wave before the previous one is pulled would make its output an older kernel version. A pull
+    stops early once `satisfied()` holds (every task already merged locally): retrying it forever only re-downloads
+    data already held and, across tracks, keeps Kaggle rate-limiting every driver (HTTP 429, 2026-12-12)."""
     k = 0
     while True:
+        if satisfied is not None and k and satisfied():
+            print(f"  {what}: every task already merged locally; remaining shard downloads skipped", flush=True)
+            return
         # output captured and echoed: inheriting the log handle left 70+ silent failures (E5/E14, 2026-11-09)
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf8", errors="replace",
@@ -155,8 +160,8 @@ def until_ok(cmd, what, wait=600):
         nap(wait)
 
 
-def collect(pull):
-    until_ok(pull, "pull")
+def collect(pull, satisfied=None):
+    until_ok(pull, "pull", satisfied=satisfied)
     if "Efstar_refine" in pull:                       # fold refined optima into results/fstar_table.json (atomic)
         subprocess.run([PY, str(ROOT / "code" / "analysis" / "fstar_table.py"), "--merge-kaggle"], check=False)
     subprocess.run([PY, str(HERE.parent / "backup_results.py")], check=False)   # off-laptop copy (OneDrive)
@@ -192,13 +197,18 @@ def main():
     def pull(k):
         return [PY, str(HERE / "pull_results.py"), a.exp, "--shards", str(k), "--user", a.user] + \
                (["--tag", a.tag] if a.tag else [])
+    def complete():
+        return remaining(a.exp, a.skip_learners, a.only_learners)[0] == 0
     # startup: whatever this track left on Kaggle (running, or finished but never pulled because the driver died) is
     # waited for and pulled before anything is pushed, at every shard count it may have used; re-pulls add nothing
     for k in sorted({a.shards, a.grow_to} - {0}):
         st = wait_all(slug, a.user, k)
         print(f"[resume] {k}-shard statuses: {st}", flush=True)
         if any(x == "done" for x in st):
-            collect(pull(k))
+            if complete():
+                print(f"[resume] every task already merged locally; {k}-shard re-pull skipped", flush=True)
+            else:
+                collect(pull(k), complete)
     if broken(a.exp):
         sys.exit(f"{a.exp}: {broken(a.exp)}")
     check_errors(a.exp)
@@ -223,7 +233,7 @@ def main():
         nap(120)
         st = wait_all(slug, a.user, k)
         print(f"[wave {w}] {k}-shard statuses: {st}", flush=True)
-        collect(pull(k))
+        collect(pull(k), complete)
         check_errors(a.exp)
     print("max waves reached", flush=True)
 

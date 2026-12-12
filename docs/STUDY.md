@@ -1076,3 +1076,9 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     datasets) broke the whole process pool. `build` now keeps 2×workers in flight, restarts the pool on a break,
     retries in-flight datasets and skips one in flight at three breaks (`results/E10_features_skipped.txt`).
     Feature values are unchanged.
+  - **Kaggle 429 loop:** finished tracks (E9x, E6_abl, E9b_ctrl, E8n) restarted every 30 min by the scheduled task
+    and re-pulled every shard on resume. When a pull hit Kaggle's rate limit they retried it every 10 min forever,
+    which kept every track rate-limited (E7_large and E4_mechanisms stuck on "not fetched").
+    - `waves.py` now skips the resume pull when the dry run shows every task merged locally, and stops retrying a
+      failed pull once that holds.
+    - The four finished drivers were stopped; the scheduler restarts them on the new code, and they exit.
