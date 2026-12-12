@@ -103,22 +103,51 @@ def build(workers):
         have = set(map(tuple, old[KEYCOLS].astype(str).values))
     todo = [r for r in want.itertuples(index=False) if tuple(map(str, r)) not in have]
     print(f"E10 features: {len(want)} datasets, {len(have)} cached, {len(todo)} to compute", flush=True)
+    skipf = FEAT.with_name("E10_features_skipped.txt")
+    skipped = set(skipf.read_text(encoding="utf8").split("\n")) if skipf.exists() else set()
+    todo = [r for r in todo if "|".join(map(str, r)) not in skipped]
     new = not FEAT.exists()
-    with FEAT.open("a", newline="", encoding="utf8") as fh, ProcessPoolExecutor(workers) as ex:
-        w = None
-        futs = [ex.submit(features, *r) for r in todo]
-        for k, fu in enumerate(as_completed(futs), 1):
+    # A worker that dies (native crash, out of memory) breaks the whole pool. Keep a bounded window in flight, restart
+    # the pool on a break, retry what was in flight, and skip a dataset that was in flight at three breaks.
+    from concurrent.futures import FIRST_COMPLETED, wait
+    from concurrent.futures.process import BrokenProcessPool
+    queue, strikes, done, w = list(todo), {}, 0, None
+    with FEAT.open("a", newline="", encoding="utf8") as fh:
+        while queue:
+            ex = ProcessPoolExecutor(workers)
+            inflight = {}
             try:
-                row = fu.result()
-            except Exception as e:
-                print("  failed:", repr(e)[:200], flush=True); continue
-            if w is None:
-                w = csv.DictWriter(fh, fieldnames=list(row))
-                if new:
-                    w.writeheader()
-            w.writerow(row); fh.flush()
-            if k % 500 == 0:
-                print(f"  {k}/{len(todo)}", flush=True)
+                while queue or inflight:
+                    while queue and len(inflight) < 2 * workers:
+                        r = queue.pop(0); inflight[ex.submit(features, *r)] = r
+                    fin, _ = wait(inflight, return_when=FIRST_COMPLETED)
+                    for fu in fin:
+                        r = inflight.pop(fu)
+                        try:
+                            row = fu.result()
+                        except BrokenProcessPool:
+                            raise
+                        except Exception as e:
+                            print("  failed:", repr(e)[:200], flush=True); continue
+                        if w is None:
+                            w = csv.DictWriter(fh, fieldnames=list(row))
+                            if new:
+                                w.writeheader()
+                        w.writerow(row); fh.flush(); done += 1
+                        if done % 500 == 0:
+                            print(f"  {done}/{len(todo)}", flush=True)
+            except BrokenProcessPool:
+                for r in inflight.values():
+                    key = "|".join(map(str, r)); strikes[key] = strikes.get(key, 0) + 1
+                    if strikes[key] >= 3:
+                        print("  skipped (worker died 3 times):", key, flush=True)
+                        with skipf.open("a", encoding="utf8") as sf:
+                            sf.write(key + "\n")
+                    else:
+                        queue.insert(0, r)
+                print(f"  worker died; pool restarted, {len(inflight)} in flight retried or skipped", flush=True)
+            finally:
+                ex.shutdown(wait=False, cancel_futures=True)
 
 
 def evaluate():
