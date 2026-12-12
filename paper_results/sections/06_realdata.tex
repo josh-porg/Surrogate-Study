@@ -60,6 +60,8 @@ configuration with SMT's settings (1.10--1.58): both interpolate. Letting SMT's 
 level brings it to 0.91--1.02. The pilot-correlation rule never selects co-kriging on these data ($r^2<0.99$ in every
 split), and so loses nothing.
 
+\paragraph{Active learning on R-FEA.} Replaying sequential designs on the 623 runs (each scout may only pick runs that exist), GP-driven integrated-variance (IMSE/ALC) selection reaches 0.79 and 0.81 times the error of random selection at 30 and 60 runs, and sequential maximin 0.83; by 140 runs every scout is within 10\,\% of random (0.90--1.02). Tree-committee and quantile-forest variance scouts are worse than random at small sizes (1.13--1.27), consistent with trees trailing at small $n$. The reference here is random selection from the runs, a weaker design than the Sobol' reference of Section~\ref{sec:sampling}, where no scout gains more than 10\,\%; part of the 20\,\% gain is space filling rather than adaptivity, as the maximin result shows.
+
 \paragraph{Which synthetic problems does R-FEA resemble?} In the feature space of the learned selector (fit-based
 $R^2$ of linear, quadratic, nearest-neighbour and forest models, response shape, roughness, nearest-better and dispersion
 statistics, anisotropy), computed at matched samples per dimension, the nearest E3 cells are a two-dimensional rotated

@@ -74,17 +74,40 @@ Relative RMSE of t_fem on the held-out 20 %. The free scalar model alone: 0.362.
 
 Spearman ρ = 0.33 over 40 learners.
 
-## Retrospective active learning on the FEA cache (6 scouts recorded; the random baseline has not run yet)
+## Retrospective active learning on the FEA cache (relative RMSE vs the random scout, geometric mean over deliverables and splits; < 1 = better than random)
+
+| scout | 30 | 60 | 140 |
+|---|---|---|---|
+| gbt_committee:max_variance | 1.23 | 1.13 | 0.97 |
+| gp:eigf | 0.86 | 0.86 | 0.90 |
+| gp:imse_alc | 0.79 | 0.81 | 0.91 |
+| gp:max_variance | 0.86 | 0.88 | 0.95 |
+| gp:mepe | 1.01 | 0.92 | 0.91 |
+| gp:sfcvt | 1.13 | 1.00 | 0.97 |
+| gp:tead | 0.83 | 0.90 | 0.90 |
+| mlp_ens:masa | 0.86 | 0.89 | 0.91 |
+| none:lola_voronoi | 0.86 | 0.89 | 0.90 |
+| none:mipt | 1.07 | 0.95 | 0.90 |
+| none:random | 1.00 | 1.00 | 1.00 |
+| none:seq_maximin | 0.83 | 0.83 | 0.95 |
+| qrf:max_variance | 1.27 | 1.26 | 1.02 |
 
 Optimizer proxy at all design sizes: mean true percentile of the run the surrogate would pick (0 = best):
 
 | scout | catboost | extratrees | gp | mlp_ens[lbfgs] | pce_lars | rbf_tps | rf | smt_krg |
 |---|---|---|---|---|---|---|---|---|
-| gbt_committee:max_variance | 0.023 | 0.087 | 0.101 | 0.094 | 0.072 | 0.101 | 0.084 | 0.101 |
+| gbt_committee:max_variance | 0.033 | 0.046 | 0.054 | 0.077 | 0.050 | 0.062 | 0.061 | 0.056 |
 | gp:eigf | 0.032 | 0.043 | 0.040 | 0.037 | 0.044 | 0.049 | 0.058 | 0.048 |
 | gp:imse_alc | 0.016 | 0.031 | 0.031 | 0.030 | 0.049 | 0.045 | 0.037 | 0.034 |
 | gp:max_variance | 0.022 | 0.033 | 0.029 | 0.027 | 0.048 | 0.051 | 0.044 | 0.030 |
 | gp:mepe | 0.033 | 0.040 | 0.034 | 0.037 | 0.047 | 0.050 | 0.051 | 0.031 |
+| gp:sfcvt | 0.049 | 0.046 | 0.038 | 0.040 | 0.072 | 0.052 | 0.064 | 0.038 |
+| gp:tead | 0.041 | 0.031 | 0.041 | 0.034 | 0.043 | 0.049 | 0.063 | 0.029 |
+| mlp_ens:masa | 0.024 | 0.030 | 0.029 | 0.026 | 0.039 | 0.052 | 0.040 | 0.028 |
+| none:lola_voronoi | 0.035 | 0.038 | 0.033 | 0.026 | 0.041 | 0.049 | 0.045 | 0.036 |
+| none:mipt | 0.049 | 0.045 | 0.037 | 0.035 | 0.043 | 0.049 | 0.062 | 0.036 |
+| none:random | 0.031 | 0.034 | 0.055 | 0.060 | 0.040 | 0.064 | 0.055 | 0.046 |
+| none:seq_maximin | 0.033 | 0.031 | 0.036 | 0.036 | 0.045 | 0.053 | 0.050 | 0.031 |
 | qrf:max_variance | 0.056 | 0.076 | 0.062 | 0.060 | 0.050 | 0.067 | 0.063 | 0.067 |
 
 ## Multi-fidelity arm (E11_mf, 1798 fits): the free scalar model as the low fidelity

@@ -1065,3 +1065,14 @@ Entries: `YYYY-MM-DD · experiment ID · finding · file`.
     - Short note `paper_note/` (5 pp.).
     - Study paper: §6 (`tab:levelsplit`), the guide row and the abstract qualified.
     - Bib: Moré & Wild 2011, Forrester et al. 2006, Gramacy & Lee 2012 (verified).
+- **2026-12-12 · E11_al complete; E10 feature step fixed.**
+  - **E11 retrospective active learning** (relative RMSE vs random selection from the 623 runs, at 30 / 60 / 140 runs):
+    - gp:imse_alc 0.79 / 0.81 / 0.91; seq_maximin 0.83 / 0.83 / 0.95;
+    - all scouts 0.90–1.02 at 140;
+    - tree committee 1.23 / 1.13 / 0.97 and qrf 1.27 / 1.26 / 1.02 are worse than random at small n.
+    - The random reference is weaker than E5's Sobol' reference; the maximin result shows part of the gain is space
+      filling. In the paper at §6.
+  - **E10_features:** exited 1 on every queue retry. One worker dying (cause not identified; about 1 in 10 000
+    datasets) broke the whole process pool. `build` now keeps 2×workers in flight, restarts the pool on a break,
+    retries in-flight datasets and skips one in flight at three breaks (`results/E10_features_skipped.txt`).
+    Feature values are unchanged.
